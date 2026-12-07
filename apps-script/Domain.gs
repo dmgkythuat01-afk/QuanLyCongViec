@@ -206,7 +206,7 @@ function dependenciesValid_(id, deps, db) {
   (db.PhuThuocCongViec || [])
     .filter((d) => d.maCongViec !== id && d.trangThai !== 'INACTIVE')
     .forEach((d) => {
-      if(!graph[d.maCongViec])graph[d.maCongViec]=[];
+      if (!graph[d.maCongViec]) graph[d.maCongViec] = [];
       graph[d.maCongViec].push(d.maCongViecTienQuyet);
     });
   graph[id] = deps;
