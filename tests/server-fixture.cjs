@@ -17,6 +17,7 @@ module.exports = function fixture() {
         return Math.max(0, ...this.rows.map((r) => r.length));
       },
       getMaxColumns: () => 60,
+      getMaxRows: () => 1000,
       insertColumnsAfter() {},
       setFrozenRows() {},
       setColumnWidths() {},
@@ -25,6 +26,9 @@ module.exports = function fixture() {
       },
       getRange(row, col, height, width) {
         return {
+          setNumberFormat() {
+            return this;
+          },
           getValues() {
             return Array.from({ length: height }, (_, y) =>
               Array.from({ length: width }, (_, x) => s.rows[row - 1 + y]?.[col - 1 + x] ?? ''),

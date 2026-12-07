@@ -262,6 +262,7 @@ function restoreBackup_(a, p, id, db) {
   const existing = folder.getFilesByName(name);
   const copy = existing.hasNext() ? existing.next() : source.makeCopy(name, folder);
   const restored = SpreadsheetApp.openById(copy.getId());
+  ensureAccountPasswordColumn_(restored);
   Object.keys(schemaDMG_()).forEach((table) => {
     const sheet = restored.getSheetByName(table);
     must_(!!sheet, 'Bản sao thiếu bảng ' + table);
@@ -273,7 +274,6 @@ function restoreBackup_(a, p, id, db) {
     );
   });
   putRow_('TaiKhoan', find_(db, 'TaiKhoan', a.maTaiKhoan), restored);
-  putRow_('ThongTinDangNhap', find_(db, 'ThongTinDangNhap', a.maTaiKhoan), restored);
   return commit_(
     a,
     'restoreBackup',

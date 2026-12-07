@@ -64,12 +64,10 @@ function saveAccount_(a, p, id, db) {
       'Phải giữ ít nhất một quản trị viên đang hoạt động.',
     );
   n.ngayTao = old ? old.ngayTao : now_();
+  const supplied = p.matKhau !== undefined ? p.matKhau : p.matKhauTam;
+  if (!old || (supplied !== undefined && supplied !== '')) n.matKhau = passwordValue_(supplied);
   const ops = [rowOp_('TaiKhoan', n), auditOp_(a, 'SAVE', 'TaiKhoan', old, n, id)];
-  if (!old || p.matKhauTam) {
-    must_(n.maTaiKhoan !== a.maTaiKhoan, 'Đổi mật khẩu của bạn bằng chức năng Đổi mật khẩu.');
-    ops.push(rowOp_('ThongTinDangNhap', credential_(n.maTaiKhoan, p.matKhauTam, true)));
-  }
-  if (p.matKhauTam || n.trangThai === 'INACTIVE')
+  if (supplied || n.trangThai === 'INACTIVE')
     db.PhienDangNhap.filter((s) => s.maTaiKhoan === n.maTaiKhoan && s.trangThai === 'ACTIVE').forEach((s) =>
       ops.push(rowOp_('PhienDangNhap', Object.assign({}, s, { trangThai: 'REVOKED' }))),
     );

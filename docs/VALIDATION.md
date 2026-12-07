@@ -2,6 +2,8 @@
 
 Ngày: 07/12/2026.
 
+Cập nhật đăng nhập: theo yêu cầu mới, ứng dụng đọc trực tiếp `TaiKhoan.tenDangNhap` và `TaiKhoan.matKhau`. Không dùng bảng mật khẩu băm để đăng nhập. Đã kiểm thử mật khẩu ngắn, ô mật khẩu dạng số, tài khoản ngừng hoạt động, đổi mật khẩu và không lộ mật khẩu trong bootstrap/audit. Những mô tả PBKDF2 phía dưới là kiểm chứng của phiên bản trước.
+
 - `npm run build`: đóng gói PBKDF2, kiểm tra cú pháp server/client. Đích bundle ES2019 để tương thích Apps Script.
 - `npm test`: 43 kiểm thử đạt. Bao gồm ACL liên phòng ban, VIEWER/INACTIVE, phiên, PBKDF2 Unicode không cần TextEncoder, version conflicts, ghi dở/phục hồi, idempotency, đúng người duyệt, phụ thuộc, trọng số, kỳ báo cáo và nhập LEGACY.
 - `npm run test:ui`: đạt trên Edge ẩn ở 1440px/390px; điều hướng, hộp thoại, báo cáo, nội dung dài, không tràn ngang điện thoại và không thực thi HTML từ dữ liệu.

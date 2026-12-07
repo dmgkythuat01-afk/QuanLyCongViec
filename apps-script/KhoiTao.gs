@@ -1,7 +1,8 @@
 /** Chay khoiTaoBangDuLieuDMG trong Google Apps Script. */
 function schemaDMG_() {
   return {
-    TaiKhoan: 'maTaiKhoan,tenDangNhap,email,hoTen,maPhongBan,vaiTro,trangThai,ngayTao,ngayCapNhat,phienBan',
+    TaiKhoan:
+      'maTaiKhoan,tenDangNhap,email,hoTen,maPhongBan,vaiTro,trangThai,ngayTao,ngayCapNhat,phienBan,matKhau',
     PhongBan: 'maPhongBan,tenPhongBan,trangThai,ngayTao,ngayCapNhat,phienBan',
     ThanhVienPhongBan: 'maThanhVienPhongBan,maPhongBan,maTaiKhoan,vaiTroPhongBan,trangThai',
     DuAn: 'maDuAn,kyHieuDuAn,tenDuAn,moTa,mucTieu,ketQuaBanGiao,maPhongBanChuTri,maTruongDuAn,ngayBatDau,hanHoanThanh,uuTien,trangThai,nguoiTao,ngayTao,ngayCapNhat,phienBan',

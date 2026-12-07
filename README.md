@@ -17,7 +17,7 @@ timeline, bao cao tuan/thang, xuat Excel/PDF, tep dinh kem, thong bao va nhac em
 Co sao luu/khoi phuc qua ban sao lam viec moi va bo nhap JSON Windows phien ban 1.
 Schema nang cap len 24 tab, bao cao bat buoc ca thu Bay/Chu nhat.
 
-Mat khau dung PBKDF2 SHA-256 voi salt rieng va 600000 vong. Phien 8 gio.
+Dang nhap bang tenDangNhap va matKhau luu truc tiep trong tab TaiKhoan. Phien 8 gio.
 Moi thao tac ghi kiem tra quyen/phien ban, co request ID, ke hoach phuc hoi va nhat ky.
 Giao dien responsive, noi dung dai tu xuong dong, du lieu nguoi dung khong duoc chen thanh HTML.
 

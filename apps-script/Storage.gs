@@ -40,28 +40,46 @@ function database_() {
   return db;
 }
 function putRow_(name, value, targetBook) {
+  if (name === 'TaiKhoan' && Object.prototype.hasOwnProperty.call(value, 'matKhau'))
+    ensureAccountPasswordColumn_(targetBook);
   const sheet = (targetBook || book_()).getSheetByName(name);
-  const headers = schemaDMG_()[name].split(',');
+  const headers =
+    name === 'TaiKhoan'
+      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+      : schemaDMG_()[name].split(',');
   const id = value[headers[0]];
   must_(!!id, 'Thiếu mã định danh.');
   const values = sheet.getDataRange().getValues();
   const index = values.findIndex((r, i) => i > 0 && String(r[0]) === String(id));
   sheet
     .getRange(index < 0 ? Math.max(sheet.getLastRow() + 1, 2) : index + 1, 1, 1, headers.length)
-    .setValues([headers.map((h) => safeCell_(value[h]))]);
+    .setValues([
+      headers.map((h, i) =>
+        safeCell_(
+          name === 'TaiKhoan' &&
+            h === 'matKhau' &&
+            !Object.prototype.hasOwnProperty.call(value, h) &&
+            index >= 0
+            ? values[index][i]
+            : value[h],
+        ),
+      ),
+    ]);
 }
 function rowOp_(table, row) {
   return { table: table, row: row };
 }
 function auditOp_(actor, action, table, before, after, requestId, timestamp) {
+  const safeBefore = table === 'TaiKhoan' && before ? publicAccount_(before) : before;
+  const safeAfter = table === 'TaiKhoan' ? publicAccount_(after) : after;
   return rowOp_('NhatKyThaoTac', {
     maNhatKy: uid_(),
     maNguoiThucHien: actor.maTaiKhoan,
     hanhDong: action,
     loaiDoiTuong: table,
     maDoiTuong: after[schemaDMG_()[table].split(',')[0]],
-    duLieuTruoc: JSON.stringify(before || null),
-    duLieuSau: JSON.stringify(after),
+    duLieuTruoc: JSON.stringify(safeBefore || null),
+    duLieuSau: JSON.stringify(safeAfter),
     ngayTao: timestamp || now_(),
     maYeuCau: requestId,
   });

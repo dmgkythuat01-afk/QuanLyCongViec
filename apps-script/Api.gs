@@ -97,7 +97,7 @@ function bootstrap_(actor, payload, requestId, db) {
     people.add(t.maNguoiDuyet);
   });
   db.TaiKhoan.filter((a) => isHead_(actor, a.maPhongBan, db)).forEach((a) => people.add(a.maTaiKhoan));
-  const accounts = db.TaiKhoan.filter((a) => globalDirectory || people.has(a.maTaiKhoan));
+  const accounts = db.TaiKhoan.filter((a) => globalDirectory || people.has(a.maTaiKhoan)).map(publicAccount_);
   const accountIds = new Set(accounts.map((a) => a.maTaiKhoan));
   return {
     profile: profile,

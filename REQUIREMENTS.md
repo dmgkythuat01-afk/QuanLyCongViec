@@ -34,14 +34,14 @@ Nguoi dung da cho phep tu tao cac tab trong file nay, ten tieng Viet khong dau.
 - Truong du an duoc dieu chinh nhan su phong khac trong du an minh quan ly.
 - Bao cao tien do bat buoc hang ngay, bao gom thu Bay va Chu nhat (nguoi dung da chot).
 - Nhac ngoai ung dung qua email; tien do dung trong so; xuat Excel va PDF.
-- Ban dau dang nhap ID/mat khau, ve sau ho tro Google Workspace. Khong luu mat khau van ban.
+- Theo yeu cau moi: dang nhap bang tenDangNhap va matKhau luu truc tiep trong tab TaiKhoan.
 
 ## Bao mat va tinh toan ven
 
 - Vai tro he thong ADMIN, MANAGER, EMPLOYEE, VIEWER; vai tro phong va du an luu rieng.
 - Kiem tra quyen doc/ghi tren may chu cho moi thao tac; MANAGER/VIEWER chi trong pham vi duoc cap.
 - Tai khoan INACTIVE khong duoc truy cap, lich su duoc giu nguyen.
-- Mat khau phai duoc bam bang co che dan xuat khoa phu hop, co salt; phien dang nhap co han va co the thu hoi.
+- Mat khau doc truc tiep tu cot matKhau; phien dang nhap co han va co the thu hoi. Khong tra mat khau trong danh sach nhan su/nhat ky.
 - ID on dinh, bang quan he rieng; khong dung so dong lam ID.
 - LockService, phien ban ban ghi, ma yeu cau chong trung, nhat ky phuc hoi ghi do nhieu bang.
 - Audit cho thay doi quyen, phan cong, deadline, tien do va phe duyet; xoa mem khi co lich su.

@@ -29,8 +29,10 @@ test('demo seed adds scoped test accounts and four tasks to the original file wi
     assert.notEqual(account.vaiTro, 'ADMIN');
     assert.equal(account.email, '');
   }
-  const raw = JSON.stringify([...f.sheets.values()].map((s) => s.rows));
-  for (const password of Object.values(passwords)) assert.ok(!raw.includes(password));
+  assert.equal(db.TaiKhoan.find((a) => a.maTaiKhoan === 'DMG_DEMO_ACCOUNT_LEAD').matKhau, passwords.lead);
+  assert.equal(db.ThongTinDangNhap.length, 0);
+  const audit = JSON.stringify(db.NhatKyThaoTac);
+  for (const password of Object.values(passwords)) assert.ok(!audit.includes(password));
   const lead = db.TaiKhoan.find((a) => a.tenDangNhap === 'test.truongduan');
   const employee = db.TaiKhoan.find((a) => a.tenDangNhap === 'test.nhanvien');
   const viewer = db.TaiKhoan.find((a) => a.tenDangNhap === 'test.xem');
@@ -45,9 +47,7 @@ test('demo seed adds scoped test accounts and four tasks to the original file wi
 test('rerunning demo seed preserves passwords and task changes instead of resetting demo data', () => {
   const f = fixture();
   f.ctx.seedDemoDMG_(passwords);
-  const before = f.ctx
-    .readTable_('ThongTinDangNhap')
-    .find((c) => c.maTaiKhoan === 'DMG_DEMO_ACCOUNT_LEAD').bamMatKhau;
+  const before = f.ctx.readTable_('TaiKhoan').find((c) => c.maTaiKhoan === 'DMG_DEMO_ACCOUNT_LEAD').matKhau;
   const task = f.ctx.readTable_('CongViec').find((t) => t.maCongViec === 'DMG_DEMO_TASK_ACTIVE');
   f.ctx.putRow_('CongViec', { ...task, tienDo: 70, phienBan: 2 });
   f.ctx.seedDemoDMG_({
@@ -58,7 +58,7 @@ test('rerunning demo seed preserves passwords and task changes instead of resett
   assert.equal(f.ctx.readTable_('CongViec').length, 4);
   assert.equal(f.ctx.readTable_('CongViec').find((t) => t.maCongViec === task.maCongViec).tienDo, 70);
   assert.equal(
-    f.ctx.readTable_('ThongTinDangNhap').find((c) => c.maTaiKhoan === 'DMG_DEMO_ACCOUNT_LEAD').bamMatKhau,
+    f.ctx.readTable_('TaiKhoan').find((c) => c.maTaiKhoan === 'DMG_DEMO_ACCOUNT_LEAD').matKhau,
     before,
   );
 });

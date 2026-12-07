@@ -12,7 +12,7 @@ Chay lai khong tao trung tab hay khoa cau hinh. Khong xoa tab cu, khong ghi de d
 Neu tab da co tieu de khac cau truc, script dung truoc khi thay doi.
 
 Thu muc nay da co ma Web App, tao tai khoan va cai trigger email/sao luu.
-Mat khau PBKDF2 co salt, khong luu van ban. Chay lai thiet lap khong dat lai mat khau admin.
+Dang nhap bang tenDangNhap va cot matKhau trong TaiKhoan. Chay lai thiet lap khong dat lai mat khau admin.
 Neu co ban sao Windows da chuan bi, ham nhap theo ma cu; neu gan het thoi gian,
 chay `nhapDuLieuWindowsDMG` de tiep tuc, khong tao trung.
 
@@ -29,7 +29,7 @@ Chu du an chay **taoDuLieuMauDMG** trong trinh soan thao de them vao file Sheets
 - `test.nhanvien`: nhan vien co khi, duoc gui bao cao cho viec duoc giao/phoi hop.
 - `test.xem`: chi xem du an DEMO.
 
-Mat khau test ngau nhien dung chung cho ba tai khoan chi hien trong nhat ky thuc thi khi tao lan dau.
+Mat khau test ngau nhien dung chung cho ba tai khoan nam trong cot matKhau va nhat ky tao lan dau.
 Co 1 du an, 2 hang muc, 4 viec (dang lam, qua han, cho duyet, da xong), bao cao va thong bao mau.
 Tat ca du lieu co tien to DEMO. Khong gui email ra ngoai, khong tao ADMIN test.
 Chay lai giu nguyen mat khau va tien do, khong tao trung. Ham chi cho phep chu du an chay;

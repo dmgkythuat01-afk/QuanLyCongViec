@@ -56,9 +56,9 @@ function seedDemoDMG_(passwords) {
       must_(
         passwords &&
           typeof passwords[p.key] === 'string' &&
-          passwords[p.key].length >= 12 &&
+          passwords[p.key].length >= 1 &&
           passwords[p.key].length <= 128,
-        'Cần mật khẩu test riêng từ 12–128 ký tự.',
+        'Cần mật khẩu test từ 1–128 ký tự.',
       );
     });
     const today = today_(),
@@ -105,8 +105,8 @@ function seedDemoDMG_(passwords) {
         ngayCapNhat: stamp,
         phienBan: 1,
       };
+      account.matKhau = passwords[p.key];
       add('TaiKhoan', account);
-      add('ThongTinDangNhap', credential_(p.id, passwords[p.key], false));
       add('ThanhVienPhongBan', {
         maThanhVienPhongBan: 'DMG_DEMO_DEPT_MEMBER_' + p.key,
         maPhongBan: p.dept,

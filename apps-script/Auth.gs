@@ -4,25 +4,76 @@ function requireOwner_() {
     'Chỉ chủ dự án được chạy thiết lập từ trình soạn thảo Apps Script.',
   );
 }
-function credential_(accountId, password, temporary) {
-  must_(
-    typeof password === 'string' && password.length >= 12 && password.length <= 128,
-    'Mật khẩu cần từ 12 đến 128 ký tự.',
-  );
-  const salt = uid_() + uid_();
-  return {
-    maTaiKhoan: accountId,
-    muoi: salt,
-    bamMatKhau: DmgCrypto.derive(password, salt, 600000),
-    soVong: 600000,
-    batBuocDoiMatKhau: temporary ? 'true' : 'false',
-    ngayCapNhat: now_(),
-  };
+function ensureAccountPasswordColumn_(targetBook) {
+  const sheet = (targetBook || book_()).getSheetByName('TaiKhoan');
+  must_(sheet, 'Chưa có tab TaiKhoan.');
+  const count = sheet.getLastColumn();
+  must_(count > 0, 'Tab TaiKhoan chưa có tiêu đề.');
+  const headers = sheet.getRange(1, 1, 1, count).getValues()[0];
+  let col = headers.indexOf('matKhau') + 1;
+  if (!col) {
+    col = count + 1;
+    if (sheet.getMaxColumns() < col) sheet.insertColumnsAfter(count, 1);
+    sheet
+      .getRange(1, col, 1, 1)
+      .setValues([['matKhau']])
+      .setBackground('#153b50')
+      .setFontColor('#ffffff')
+      .setFontWeight('bold');
+  }
+  sheet.getRange(1, col, sheet.getMaxRows(), 1).setNumberFormat('@');
 }
-function setCredential_(id, password, temporary) {
-  const c = credential_(id, password, temporary);
-  putRow_('ThongTinDangNhap', c);
-  return c;
+function ensureLoginSchema_() {
+  const props = PropertiesService.getScriptProperties(),
+    key = 'PLAIN_LOGIN_SCHEMA_' + sheetId_();
+  if (props.getProperty(key) !== '1') {
+    const book = book_();
+    Object.keys(schemaDMG_()).forEach((name) => {
+      const expected = schemaDMG_()[name].split(',');
+      let sheet = book.getSheetByName(name);
+      if (!sheet) sheet = book.insertSheet(name);
+      const width = sheet.getLastColumn();
+      if (!width) {
+        if (sheet.getMaxColumns() < expected.length)
+          sheet.insertColumnsAfter(sheet.getMaxColumns(), expected.length - sheet.getMaxColumns());
+        sheet.getRange(1, 1, 1, expected.length).setValues([expected]);
+        return;
+      }
+      const headers = sheet.getRange(1, 1, 1, width).getValues()[0];
+      if (name === 'TaiKhoan') return;
+      if (headers.length < expected.length && headers.every((h, i) => h === expected[i])) {
+        if (sheet.getMaxColumns() < expected.length)
+          sheet.insertColumnsAfter(sheet.getMaxColumns(), expected.length - sheet.getMaxColumns());
+        sheet.getRange(1, width + 1, 1, expected.length - width).setValues([expected.slice(width)]);
+      }
+    });
+    props.setProperty(key, '1');
+  }
+  ensureAccountPasswordColumn_();
+}
+function passwordValue_(value) {
+  must_(
+    typeof value === 'string' && value.length > 0 && value.length <= 128,
+    'Vui lòng nhập mật khẩu (tối đa 128 ký tự).',
+  );
+  return value;
+}
+function publicAccount_(account) {
+  const out = Object.assign({}, account);
+  delete out.matKhau;
+  return out;
+}
+function setCredential_(id, password) {
+  ensureAccountPasswordColumn_();
+  const account = readTable_('TaiKhoan').find((a) => a.maTaiKhoan === id);
+  must_(account, 'Tài khoản không tồn tại.');
+  const next = Object.assign({}, account, {
+    matKhau: passwordValue_(password),
+    ngayCapNhat: now_(),
+    phienBan: Number(account.phienBan || 1) + 1,
+  });
+  putRow_('TaiKhoan', next);
+  return next;
 }
 function thietLapQuanTriDMG() {
   requireOwner_();
@@ -61,7 +112,7 @@ function thietLapQuanTriDMG() {
         ngayTao: now_(),
         ngayCapNhat: now_(),
       };
-      const c = credential_(id, password, true);
+      account.matKhau = password;
       commit_(
         account,
         'INITIAL_ADMIN',
@@ -69,13 +120,12 @@ function thietLapQuanTriDMG() {
         {},
         [
           rowOp_('TaiKhoan', account),
-          rowOp_('ThongTinDangNhap', c),
           auditOp_(account, 'INITIAL_ADMIN', 'TaiKhoan', null, account, 'OWNER_SETUP'),
         ],
         { ok: true },
       );
       console.log('Tên đăng nhập: admin');
-      console.log('Mật khẩu tạm (đổi ngay ở lần đăng nhập đầu): ' + password);
+      console.log('Mật khẩu admin (cột matKhau trong TaiKhoan): ' + password);
       console.log('Không chia sẻ nhật ký thực thi này.');
     }
   } finally {
@@ -87,15 +137,14 @@ function thietLapQuanTriDMG() {
 function login_(payload) {
   const username = text_(payload.tenDangNhap, 100, true).toLowerCase();
   must_(
-    typeof payload.matKhau === 'string' && payload.matKhau.length <= 128,
+    typeof payload.matKhau === 'string' && payload.matKhau.length > 0 && payload.matKhau.length <= 128,
     'Thông tin đăng nhập không đúng.',
   );
-  const cache = CacheService.getScriptCache(),
-    key = 'LOGIN_' + DmgCrypto.digest(username);
   const lock = LockService.getScriptLock();
-  let a, c;
   lock.waitLock(30000);
   try {
+    const cache = CacheService.getScriptCache(),
+      key = 'LOGIN_' + DmgCrypto.digest(username);
     const globalKey = 'LOGIN_GLOBAL_' + Math.floor(Date.now() / 60000),
       globalCount = Number(cache.get(globalKey) || 0);
     must_(globalCount < 20, 'Có nhiều lượt đăng nhập. Vui lòng thử lại sau một phút.');
@@ -103,39 +152,30 @@ function login_(payload) {
     must_(attempts < 10, 'Đã thử quá nhiều lần. Vui lòng đợi 15 phút.');
     cache.put(globalKey, String(globalCount + 1), 120);
     cache.put(key, String(attempts + 1), 900);
+    ensureLoginSchema_();
     recoverPlans_();
-    a = readTable_('TaiKhoan').find((r) => String(r.tenDangNhap).toLowerCase() === username);
-    c = a && readTable_('ThongTinDangNhap').find((r) => r.maTaiKhoan === a.maTaiKhoan);
-  } finally {
-    lock.releaseLock();
-  }
-  // PBKDF2 runs outside the shared data lock so logins do not block task updates.
-  const actual = DmgCrypto.derive(payload.matKhau, c ? c.muoi : 'DMG_INVALID_ACCOUNT_SALT', 600000);
-  if (!active_(a) || !c || !DmgCrypto.equal(actual, c.bamMatKhau)) {
-    throw new Error('Thông tin đăng nhập không đúng.');
-  }
-  lock.waitLock(30000);
-  try {
-    recoverPlans_();
-    const current = readTable_('TaiKhoan').find((r) => r.maTaiKhoan === a.maTaiKhoan);
-    const latest = readTable_('ThongTinDangNhap').find((r) => r.maTaiKhoan === a.maTaiKhoan);
+    const account = readTable_('TaiKhoan').find(
+      (a) => String(a.tenDangNhap).trim().toLowerCase() === username,
+    );
     must_(
-      active_(current) && latest && latest.bamMatKhau === c.bamMatKhau,
+      active_(account) &&
+        account.matKhau !== '' &&
+        account.matKhau != null &&
+        DmgCrypto.equal(String(account.matKhau), payload.matKhau),
       'Thông tin đăng nhập không đúng.',
     );
     cache.remove(key);
     const token = uid_() + uid_();
-    const row = {
+    putRow_('PhienDangNhap', {
       maPhien: uid_(),
-      maTaiKhoan: a.maTaiKhoan,
+      maTaiKhoan: account.maTaiKhoan,
       bamToken: DmgCrypto.digest(token),
       hetHan: new Date(Date.now() + 8 * 3600000).toISOString(),
       theHe: PropertiesService.getScriptProperties().getProperty('SESSION_EPOCH') || '1',
       trangThai: 'ACTIVE',
       ngayTao: now_(),
-    };
-    putRow_('PhienDangNhap', row);
-    return { token: token, hoTen: a.hoTen, batBuocDoiMatKhau: c.batBuocDoiMatKhau === 'true' };
+    });
+    return { token: token, hoTen: account.hoTen, batBuocDoiMatKhau: false };
   } finally {
     lock.releaseLock();
   }
@@ -156,23 +196,26 @@ function authenticate_(token) {
   );
   const a = readTable_('TaiKhoan').find((r) => r.maTaiKhoan === session.maTaiKhoan);
   must_(active_(a), 'Tài khoản không hoạt động.');
-  const c = readTable_('ThongTinDangNhap').find((r) => r.maTaiKhoan === a.maTaiKhoan);
-  must_(!!c, 'Tài khoản chưa có thông tin đăng nhập.');
-  return Object.assign({}, a, { _sessionId: session.maPhien, _mustChange: c.batBuocDoiMatKhau === 'true' });
+  return Object.assign({}, a, { _sessionId: session.maPhien, _mustChange: false });
 }
 function changePassword_(actor, payload, requestId, db) {
-  const c = db.ThongTinDangNhap.find((r) => r.maTaiKhoan === actor.maTaiKhoan);
+  const account = db.TaiKhoan.find((a) => a.maTaiKhoan === actor.maTaiKhoan);
+  must_(account, 'Tài khoản không tồn tại.');
   must_(
-    typeof payload.matKhauCu === 'string' && payload.matKhauCu.length <= 128,
+    typeof payload.matKhauCu === 'string' && DmgCrypto.equal(String(account.matKhau), payload.matKhauCu),
     'Mật khẩu hiện tại không đúng.',
   );
-  must_(
-    DmgCrypto.equal(DmgCrypto.derive(payload.matKhauCu, c.muoi, 600000), c.bamMatKhau),
-    'Mật khẩu hiện tại không đúng.',
-  );
-  must_(payload.matKhauMoi !== payload.matKhauCu, 'Mật khẩu mới phải khác mật khẩu hiện tại.');
-  const next = credential_(actor.maTaiKhoan, payload.matKhauMoi, false);
-  const ops = [rowOp_('ThongTinDangNhap', next)];
+  const password = passwordValue_(payload.matKhauMoi);
+  must_(password !== payload.matKhauCu, 'Mật khẩu mới phải khác mật khẩu hiện tại.');
+  const next = Object.assign({}, account, {
+    matKhau: password,
+    ngayCapNhat: now_(),
+    phienBan: Number(account.phienBan || 1) + 1,
+  });
+  const ops = [
+    rowOp_('TaiKhoan', next),
+    auditOp_(actor, 'PASSWORD_CHANGE', 'TaiKhoan', account, next, requestId),
+  ];
   db.PhienDangNhap.filter(
     (s) => s.maTaiKhoan === actor.maTaiKhoan && s.maPhien !== actor._sessionId && s.trangThai === 'ACTIVE',
   ).forEach((s) => ops.push(rowOp_('PhienDangNhap', Object.assign({}, s, { trangThai: 'REVOKED' }))));

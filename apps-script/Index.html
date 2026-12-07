@@ -1961,7 +1961,7 @@
           'Đổi mật khẩu',
           [
             input('Mật khẩu hiện tại', 'matKhauCu', '', 'password', true, true),
-            input('Mật khẩu mới (12–128 ký tự)', 'matKhauMoi', '', 'password', true, true),
+            input('Mật khẩu mới', 'matKhauMoi', '', 'password', true, true),
             input('Nhập lại mật khẩu mới', 'nhapLai', '', 'password', true, true),
           ],
           async (p, f) => {
@@ -1972,7 +1972,7 @@
           {
             forced,
             submit: 'Đổi mật khẩu',
-            note: 'Mật khẩu được băm trên máy chủ. Các phiên đăng nhập khác sẽ bị thu hồi.',
+            note: 'Mật khẩu được cập nhật trong cột matKhau của TaiKhoan.',
           },
         );
       }
@@ -2853,10 +2853,8 @@
               null,
             ),
             input(
-              old.maTaiKhoan
-                ? 'Mật khẩu tạm mới (để trống để giữ nguyên)'
-                : 'Mật khẩu tạm (ít nhất 12 ký tự)',
-              'matKhauTam',
+              old.maTaiKhoan ? 'Mật khẩu mới (để trống để giữ nguyên)' : 'Mật khẩu',
+              'matKhau',
               '',
               'password',
               !old.maTaiKhoan,
@@ -2871,7 +2869,7 @@
             await mutate('saveAccount', p, f);
           },
           {
-            note: 'MANAGER và VIEWER cần được cấp phạm vi xem trong mục Phân quyền. Người nhận phải đổi mật khẩu tạm khi đăng nhập.',
+            note: 'MANAGER và VIEWER cần được cấp phạm vi xem trong mục Phân quyền.',
           },
         );
       }
