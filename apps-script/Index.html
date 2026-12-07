@@ -1,0 +1,3285 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DMG · Quản lý công việc</title>
+    <style>
+      :root {
+        --ink: #16394a;
+        --muted: #647785;
+        --bg: #f3f6f8;
+        --line: #dce5ea;
+        --accent: #087e83;
+        --soft: #e3f2ef;
+        --red: #b13939;
+        --gold: #a66a0a;
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.55 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+      button {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        padding: 9px 14px;
+        background: white;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      button:hover {
+        border-color: var(--accent);
+        background: #f0f9f7;
+      }
+      .primary {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+      .primary:hover {
+        background: #05666a;
+        color: white;
+      }
+      .danger {
+        color: var(--red);
+      }
+      .link {
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        color: var(--accent);
+      }
+      .link:hover {
+        background: none;
+        text-decoration: underline;
+      }
+      .small {
+        font-size: 12px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 27px;
+        line-height: 1.3;
+        letter-spacing: -0.7px;
+      }
+      h2 {
+        font-size: 19px;
+        line-height: 1.4;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      p + p {
+        margin-top: 8px;
+      }
+      a {
+        color: var(--accent);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .wrap {
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        min-width: 0;
+      }
+      .login {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: radial-gradient(ellipse at top left, #d2ece4, transparent 65%), var(--bg);
+      }
+      .login-card {
+        width: min(100%, 430px);
+        background: white;
+        border: 1px solid var(--line);
+        padding: 36px;
+        border-radius: 22px;
+        box-shadow: 0 16px 60px #183c4b12;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-mark {
+        display: grid;
+        place-items: center;
+        width: 43px;
+        height: 43px;
+        background: var(--accent);
+        color: white;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 1.7px;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .login h1 {
+        margin: 28px 0 9px;
+      }
+      .login form {
+        margin-top: 26px;
+      }
+      .login .primary {
+        width: 100%;
+        margin-top: 8px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 16px;
+        min-width: 0;
+      }
+      .field > span,
+      .field > label {
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        border: 1px solid #cdd9e0;
+        border-radius: 8px;
+        padding: 10px 11px;
+        background: white;
+        color: var(--ink);
+        min-width: 0;
+      }
+      .field textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      .field input:focus,
+      .field textarea:focus,
+      .field select:focus {
+        border-color: var(--accent);
+      }
+      .field input[type='checkbox'] {
+        width: auto;
+      }
+      .error {
+        color: var(--red);
+        background: #fff0ee;
+        border: 1px solid #f1d2ce;
+        padding: 11px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+      }
+      .success {
+        color: #126444;
+        background: #e8f6ef;
+        padding: 10px;
+        border-radius: 8px;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .sidebar {
+        background: #113344;
+        color: #ebf4f7;
+        padding: 27px 18px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+      .sidebar .eyebrow {
+        color: #9eb8c5;
+      }
+      .sidebar .brand-mark {
+        background: #147d80;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .nav button {
+        color: #bcd0da;
+        border: 0;
+        background: none;
+        text-align: left;
+        font-weight: 500;
+        padding: 11px 13px;
+        display: flex;
+        gap: 11px;
+        align-items: center;
+      }
+      .nav button.active {
+        background: #255364;
+        color: white;
+      }
+      .nav button:hover {
+        background: #20495a;
+      }
+      .nav-icon {
+        width: 20px;
+        text-align: center;
+        font-size: 17px;
+      }
+      .sidebar-foot {
+        margin-top: auto;
+        border-top: 1px solid #315362;
+        padding-top: 18px;
+        color: #9eb8c5;
+        font-size: 11px;
+      }
+      .workspace {
+        min-width: 0;
+      }
+      .topbar {
+        height: 74px;
+        padding: 0 34px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffffda;
+        border-bottom: 1px solid var(--line);
+        gap: 12px;
+      }
+      .topbar .user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .avatar {
+        background: #dcebe8;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        color: #1c6564;
+      }
+      .topbar .user-actions {
+        display: flex;
+        gap: 7px;
+      }
+      .topbar button {
+        font-size: 12px;
+        padding: 7px 10px;
+      }
+      .content {
+        padding: 30px 34px 70px;
+        max-width: 1600px;
+        margin: auto;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .page-head p {
+        margin-top: 7px;
+      }
+      .page-head > .row {
+        flex-shrink: 0;
+      }
+      .page-head > .row button {
+        white-space: nowrap;
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .spread {
+        justify-content: space-between;
+      }
+      .stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .card {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 21px;
+        min-width: 0;
+      }
+      .card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .card-head p {
+        margin-top: 4px;
+      }
+      .accent-line {
+        border-top: 3px solid var(--accent);
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin: 16px 0;
+      }
+      .filters .field {
+        margin: 0;
+      }
+      .date-range {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .date-range input {
+        border: 1px solid var(--line);
+        padding: 7px;
+        border-radius: 7px;
+        color: var(--ink);
+        max-width: 150px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 13px;
+        margin: 20px 0;
+      }
+      .stat {
+        padding: 17px 18px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: white;
+      }
+      .stat strong {
+        display: block;
+        font-size: 29px;
+        letter-spacing: -1px;
+        line-height: 1.3;
+        margin: 8px 0 1px;
+      }
+      .stat small {
+        color: var(--muted);
+      }
+      .stat .tag {
+        font-size: 10px;
+      }
+      .stat.warning {
+        background: #fffaf0;
+        border-color: #eadfc3;
+      }
+      .stat.attention {
+        background: #fff4f1;
+        border-color: #eed6cf;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+      .data-table th {
+        text-align: left;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: var(--muted);
+        font-weight: 650;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 9px;
+        background: #f9fbfc;
+      }
+      .data-table td {
+        padding: 15px 9px;
+        vertical-align: top;
+        border-bottom: 1px solid #e9eef1;
+        overflow-wrap: anywhere;
+      }
+      .data-table tr:last-child td {
+        border-bottom: 0;
+      }
+      .task-title {
+        font-weight: 650;
+        font-size: 13px;
+        display: block;
+        margin-bottom: 5px;
+      }
+      .task-project {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .progress {
+        height: 6px;
+        background: #e7edef;
+        border-radius: 99px;
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .progress > span {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        border-radius: 99px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 5px;
+        padding: 3px 7px;
+        font-size: 10px;
+        font-weight: 650;
+        line-height: 1.4;
+        background: #eaf0f4;
+        color: #405d6e;
+        white-space: normal;
+      }
+      .tag.green {
+        background: #e4f3e9;
+        color: #26704a;
+      }
+      .tag.orange {
+        background: #fff0d3;
+        color: #8b5f08;
+      }
+      .tag.red {
+        background: #ffe9e5;
+        color: #a33333;
+      }
+      .tag.teal {
+        background: #e0f3f0;
+        color: #096d6b;
+      }
+      .task-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .task-actions button {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+      .empty {
+        padding: 34px 20px;
+        text-align: center;
+        color: var(--muted);
+        background: #fafcfd;
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+      }
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        margin-bottom: 5px;
+      }
+      .project-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 17px;
+      }
+      .project-card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .project-card .project-desc {
+        min-height: 42px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .project-card h2 {
+        font-size: 17px;
+      }
+      .project-card footer {
+        border-top: 1px solid var(--line);
+        padding-top: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 18px;
+      }
+      .list-item {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .list-item:last-child {
+        border: 0;
+      }
+      .list-item p {
+        margin-top: 6px;
+      }
+      .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .info-grid dt {
+        color: var(--muted);
+        font-size: 11px;
+        margin-bottom: 3px;
+      }
+      .info-grid dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .tabs button.active {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .checklist {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        border: 1px solid var(--line);
+        padding: 12px;
+        border-radius: 8px;
+        max-height: 180px;
+        overflow: auto;
+      }
+      .checklist label {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .checklist input {
+        margin-top: 4px;
+        flex: none;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 16px;
+      }
+      .form-grid .wide {
+        grid-column: 1/-1;
+      }
+      .form-note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      .dialog {
+        border: 0;
+        border-radius: 17px;
+        padding: 0;
+        width: min(760px, calc(100vw - 28px));
+        max-height: 90vh;
+        box-shadow: 0 25px 90px #0b233b50;
+        color: var(--ink);
+      }
+      .dialog::backdrop {
+        background: #102b3b77;
+      }
+      .dialog-head {
+        position: sticky;
+        top: 0;
+        background: white;
+        border-bottom: 1px solid var(--line);
+        padding: 18px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 1;
+      }
+      .dialog-head button {
+        border: 0;
+        font-size: 18px;
+        padding: 0 8px;
+      }
+      .dialog-body {
+        padding: 22px;
+        overflow-wrap: anywhere;
+      }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 9px;
+        border-top: 1px solid var(--line);
+        padding-top: 17px;
+        margin-top: 12px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        max-width: min(440px, calc(100vw - 32px));
+        padding: 14px 20px;
+        color: white;
+        background: #173e4c;
+        box-shadow: 0 5px 30px #0002;
+        border-radius: 10px;
+        z-index: 30;
+        overflow-wrap: anywhere;
+      }
+      .loading {
+        font-size: 11px;
+        color: var(--accent);
+      }
+      .timeline-header {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--muted);
+        margin: 10px 0 10px 230px;
+      }
+      .gantt-row {
+        display: grid;
+        grid-template-columns: 215px minmax(0, 1fr);
+        gap: 15px;
+        align-items: center;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .gantt-name {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+      }
+      .gantt-track {
+        height: 30px;
+        border-radius: 5px;
+        background: repeating-linear-gradient(
+          90deg,
+          #f5f8fa 0,
+          #f5f8fa calc(14.285% - 1px),
+          #dfe8ec calc(14.285% - 1px),
+          #dfe8ec 14.285%
+        );
+        position: relative;
+      }
+      .gantt-bar {
+        position: absolute;
+        top: 5px;
+        height: 20px;
+        background: #abd9d2;
+        border-radius: 4px;
+        min-width: 3px;
+        overflow: hidden;
+      }
+      .gantt-bar > span {
+        display: block;
+        height: 100%;
+        background: #31968b;
+      }
+      .gantt-bar.late {
+        background: #f4c5b5;
+      }
+      .gantt-bar.late > span {
+        background: #c57555;
+      }
+      .gantt-group {
+        background: #edf3f5;
+        padding: 8px 12px;
+        margin-top: 16px;
+        border-radius: 6px;
+        font-weight: 650;
+        font-size: 12px;
+      }
+      .report-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .report-summary > div {
+        background: #f4f8fa;
+        padding: 14px;
+        border-radius: 9px;
+      }
+      .report-summary strong {
+        display: block;
+        font-size: 25px;
+      }
+      .pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: #f5f8fa;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 11px;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      .footer-note {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 18px;
+      }
+      @media (min-width: 1500px) {
+        .content {
+          padding-top: 38px;
+        }
+        .project-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 1100px) {
+        .shell {
+          grid-template-columns: 190px minmax(0, 1fr);
+        }
+        .sidebar {
+          padding: 24px 12px;
+        }
+        .content {
+          padding: 24px 20px 60px;
+        }
+        .topbar {
+          padding: 0 20px;
+        }
+        .project-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .stats {
+          gap: 8px;
+        }
+        .stat {
+          padding: 13px;
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 700px) {
+        body {
+          font-size: 13px;
+        }
+        .shell {
+          display: block;
+        }
+        .sidebar {
+          position: fixed;
+          left: 0;
+          top: 0;
+          width: 245px;
+          height: 100dvh;
+          z-index: 15;
+          transform: translateX(-100%);
+          transition: transform 0.2s;
+        }
+        .sidebar.open {
+          transform: translateX(0);
+        }
+        .topbar {
+          height: 62px;
+          padding: 0 15px;
+        }
+        .topbar .user-actions button {
+          padding: 6px 8px;
+        }
+        .topbar .user-name {
+          display: none;
+        }
+        .mobile-menu {
+          display: block;
+          padding: 5px 9px;
+        }
+        .content {
+          padding: 22px 14px 45px;
+        }
+        .page-head {
+          margin-bottom: 18px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .card {
+          padding: 16px;
+          border-radius: 12px;
+        }
+        .card-head {
+          flex-wrap: wrap;
+          margin-bottom: 14px;
+        }
+        .filters {
+          gap: 9px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 9px;
+        }
+        .stats .stat:first-child {
+          grid-column: 1/-1;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .stats .stat:first-child strong {
+          margin: 0;
+        }
+        .stat strong {
+          font-size: 27px;
+        }
+        .data-table,
+        .data-table tbody,
+        .data-table tr,
+        .data-table td {
+          display: block;
+          width: 100%;
+        }
+        .data-table thead {
+          display: none;
+        }
+        .data-table tr {
+          position: relative;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          padding: 14px 0;
+          border-bottom: 1px solid var(--line);
+          gap: 9px 12px;
+        }
+        .data-table td {
+          padding: 0;
+          border: 0;
+          font-size: 12px;
+        }
+        .data-table td:first-child {
+          grid-column: 1/-1;
+        }
+        .data-table td[data-label]::before {
+          content: attr(data-label);
+          display: block;
+          color: var(--muted);
+          font-size: 10px;
+          margin-bottom: 3px;
+        }
+        .task-title {
+          font-size: 14px;
+        }
+        .data-table td:last-child {
+          grid-column: 1/-1;
+        }
+        .task-actions {
+          margin-top: 7px;
+        }
+        .task-actions button {
+          padding: 7px 10px;
+        }
+        .project-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .form-grid .wide {
+          grid-column: auto;
+        }
+        .checklist {
+          grid-template-columns: 1fr;
+        }
+        .dialog {
+          max-height: 94dvh;
+        }
+        .dialog-body {
+          padding: 17px;
+        }
+        .dialog-head {
+          padding: 16px 17px;
+        }
+        .report-summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .gantt-row {
+          grid-template-columns: 115px minmax(0, 1fr);
+          gap: 10px;
+        }
+        .timeline-header {
+          margin-left: 125px;
+        }
+        .gantt-name {
+          font-size: 11px;
+        }
+        .date-range {
+          width: 100%;
+        }
+        .date-range input {
+          flex: 1;
+          width: 110px;
+        }
+        .login-card {
+          padding: 28px 24px;
+        }
+        .info-grid {
+          gap: 13px;
+        }
+        .toast {
+          bottom: 16px;
+          right: 16px;
+        }
+        .report-summary strong {
+          font-size: 23px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="login" class="login">
+      <div class="login-card">
+        <div class="brand">
+          <div class="brand-mark">DMG</div>
+          <div>
+            <strong>DMG WORKSPACE</strong>
+            <div class="eyebrow">Kết nối các phòng ban</div>
+          </div>
+        </div>
+        <h1>Cùng một kế hoạch.<br />Cùng một mục tiêu.</h1>
+        <p class="muted">Quản lý dự án, phối hợp công việc và theo dõi tiến độ trong một không gian chung.</p>
+        <form id="login-form">
+          <label class="field"
+            ><span>Tên đăng nhập</span
+            ><input name="tenDangNhap" autocomplete="username" required maxlength="80" /></label
+          ><label class="field"
+            ><span>Mật khẩu</span
+            ><input name="matKhau" type="password" autocomplete="current-password" required maxlength="128"
+          /></label>
+          <div id="login-error" class="error" hidden></div>
+          <button type="submit" class="primary">Đăng nhập</button>
+        </form>
+        <p class="footer-note">
+          Tài khoản do quản trị viên DMG cấp. Báo cáo tiến độ hằng ngày, kể cả cuối tuần.
+        </p>
+      </div>
+    </section>
+    <div id="app" class="shell" hidden>
+      <aside id="sidebar" class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">DMG</div>
+          <div>
+            <strong>DMG WORKSPACE</strong>
+            <div class="eyebrow">Quản lý công việc</div>
+          </div>
+        </div>
+        <nav id="nav" class="nav" aria-label="Điều hướng chính"></nav>
+        <div class="sidebar-foot">Tự động hóa · Cơ khí · IT<br />Một không gian phối hợp chung.</div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="row">
+            <button id="menu" class="mobile-menu" aria-label="Mở điều hướng">☰</button
+            ><span class="muted small">Dự án & công việc</span
+            ><span id="loading" class="loading" hidden>Đang xử lý…</span>
+          </div>
+          <div class="user">
+            <div id="avatar" class="avatar"></div>
+            <div class="user-name">
+              <strong id="user-name"></strong>
+              <div id="user-role" class="muted small"></div>
+            </div>
+            <div class="user-actions">
+              <button id="password-button">Đổi mật khẩu</button><button id="logout-button">Thoát</button>
+            </div>
+          </div>
+        </header>
+        <main id="content" class="content"></main>
+      </div>
+    </div>
+    <dialog id="dialog" class="dialog"></dialog>
+    <div id="toast" class="toast" hidden role="status"></div>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const STATE = {
+        CHUA_BAT_DAU: 'Chưa bắt đầu',
+        DANG_THUC_HIEN: 'Đang thực hiện',
+        DANG_CHO: 'Đang chờ',
+        TAM_DUNG: 'Tạm dừng',
+        CHO_XAC_NHAN: 'Chờ xác nhận',
+        HOAN_THANH: 'Hoàn thành',
+        HUY: 'Hủy',
+      };
+      const PRIORITY = { THAP: 'Thấp', BINH_THUONG: 'Bình thường', CAO: 'Cao', KHAN: 'Khẩn' };
+      const ROLE = {
+        ADMIN: 'Quản trị hệ thống',
+        MANAGER: 'Ban quản lý',
+        EMPLOYEE: 'Nhân viên',
+        VIEWER: 'Chỉ xem',
+      };
+      const S = {
+        token: sessionStorage.getItem('dmg_token') || '',
+        data: null,
+        page: 'home',
+        project: '',
+        adminTab: 'people',
+        filters: {
+          project: '',
+          department: '',
+          person: '',
+          status: '',
+          mine: false,
+          search: '',
+          start: '',
+          end: '',
+        },
+        report: null,
+        reportFilters: { loaiKy: 'TUAN', ngay: '', maDuAn: '', maPhongBan: '', maNguoiPhuTrach: '' },
+        busy: 0,
+      };
+      function el(tag, attrs, ...children) {
+        const n = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs || {})) {
+          if (v == null) continue;
+          if (k === 'class') n.className = v;
+          else if (k === 'text') n.textContent = v;
+          else if (k === 'on') for (const [event, fn] of Object.entries(v)) n.addEventListener(event, fn);
+          else if (k === 'checked') n.checked = !!v;
+          else if (k === 'value') n.value = v;
+          else n.setAttribute(k, String(v));
+        }
+        for (const c of children.flat(Infinity))
+          if (c !== null && c !== undefined && c !== false)
+            n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+        return n;
+      }
+      const btn = (text, fn, cls = '') =>
+        el('button', { type: 'button', class: cls, text, on: { click: fn } });
+      const rid = () => crypto.randomUUID();
+      function toast(msg) {
+        $('toast').textContent = msg;
+        $('toast').hidden = false;
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => ($('toast').hidden = true), 6500);
+      }
+      function rpc(action, payload = {}, requestId) {
+        S.busy++;
+        $('loading').hidden = false;
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler((result) => {
+              S.busy--;
+              $('loading').hidden = !S.busy;
+              resolve(result);
+            })
+            .withFailureHandler((error) => {
+              S.busy--;
+              $('loading').hidden = !S.busy;
+              reject(Error(error.message || String(error)));
+            })
+            .apiDMG({ action, payload, token: S.token, requestId: requestId || rid() });
+        });
+      }
+      function fail(error) {
+        const m = error.message || String(error);
+        toast(m);
+        if (/Phiên đăng nhập hết hạn|Tài khoản không hoạt động/.test(m)) resetLogin();
+      }
+      async function load() {
+        S.data = await rpc('bootstrap');
+        $('login').hidden = true;
+        $('app').hidden = false;
+        const p = S.data.profile;
+        $('user-name').textContent = p.hoTen;
+        $('user-role').textContent = ROLE[p.vaiTro] || p.vaiTro;
+        $('avatar').textContent = p.hoTen.trim().split(/\s+/).slice(-1)[0].slice(0, 1);
+        if (p.batBuocDoiMatKhau) {
+          $('content').replaceChildren(
+            el(
+              'div',
+              { class: 'card' },
+              el('h2', { text: 'Bảo vệ tài khoản của bạn' }),
+              el('p', { class: 'muted', text: 'Đổi mật khẩu tạm để bắt đầu sử dụng.' }),
+            ),
+          );
+          passwordForm(true);
+          return;
+        }
+        if (!S.filters.start) {
+          S.filters.start = S.data.homNay;
+          S.filters.end = S.data.homNay;
+        }
+        if (!S.reportFilters.ngay) S.reportFilters.ngay = S.data.homNay;
+        render();
+      }
+      async function mutate(action, payload, form) {
+        const fingerprint = JSON.stringify(payload);
+        if (!form._request || form._fingerprint !== fingerprint) {
+          form._request = rid();
+          form._fingerprint = fingerprint;
+        }
+        return rpc(action, payload, form._request);
+      }
+      function resetLogin() {
+        S.token = '';
+        S.data = null;
+        sessionStorage.removeItem('dmg_token');
+        $('app').hidden = true;
+        $('login').hidden = false;
+        $('dialog').close();
+      }
+      $('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget,
+          b = form.querySelector('button');
+        b.disabled = true;
+        $('login-error').hidden = true;
+        try {
+          const result = await rpc('login', Object.fromEntries(new FormData(form)));
+          S.token = result.token;
+          sessionStorage.setItem('dmg_token', S.token);
+          form.matKhau.value = '';
+          await load();
+        } catch (error) {
+          $('login-error').textContent = /Thiếu bảng/.test(error.message)
+            ? 'Ứng dụng cần được quản trị viên thiết lập trước khi đăng nhập.'
+            : error.message;
+          $('login-error').hidden = false;
+        } finally {
+          b.disabled = false;
+        }
+      });
+      $('logout-button').onclick = async () => {
+        try {
+          await rpc('logout');
+        } catch (e) {}
+        resetLogin();
+      };
+      $('password-button').onclick = () => passwordForm(false);
+      $('menu').onclick = () => $('sidebar').classList.toggle('open');
+      function name(id) {
+        return (S.data.taiKhoan.find((a) => a.maTaiKhoan === id) || {}).hoTen || id || 'Chưa đối chiếu';
+      }
+      function dept(id) {
+        return (S.data.phongBan.find((d) => d.maPhongBan === id) || {}).tenPhongBan || id || '—';
+      }
+      function proj(id) {
+        return (S.data.duAn.find((p) => p.maDuAn === id) || {}).tenDuAn || id;
+      }
+      function pkg(id) {
+        return (S.data.hangMuc.find((w) => w.maHangMuc === id) || {}).tenHangMuc || 'Chưa chia hạng mục';
+      }
+      function date(s) {
+        return s ? String(s).slice(0, 10).split('-').reverse().join('/') : '—';
+      }
+      function datetime(s) {
+        return s
+          ? new Intl.DateTimeFormat('vi-VN', {
+              timeZone: 'Asia/Ho_Chi_Minh',
+              dateStyle: 'short',
+              timeStyle: 'short',
+            }).format(new Date(s))
+          : '—';
+      }
+      function late(t) {
+        return t.hanHoanThanh < S.data.homNay && !['HOAN_THANH', 'HUY'].includes(t.trangThai);
+      }
+      function isHead(department) {
+        return S.data.thanhVienPhongBan.some(
+          (m) =>
+            m.maTaiKhoan === S.data.profile.maTaiKhoan &&
+            m.trangThai === 'ACTIVE' &&
+            ['HEAD', 'DEPUTY'].includes(m.vaiTroPhongBan) &&
+            (!department || m.maPhongBan === department),
+        );
+      }
+      function isAdmin() {
+        return S.data.profile.vaiTro === 'ADMIN';
+      }
+      function canCreateProject() {
+        return isAdmin() || isHead();
+      }
+      function canMember(p) {
+        return p.coTheSua || isHead();
+      }
+      function activePeople() {
+        return S.data.taiKhoan.filter((a) => a.trangThai === 'ACTIVE');
+      }
+      function projectPeople(id) {
+        const p = S.data.duAn.find((p) => p.maDuAn === id);
+        return activePeople().filter(
+          (a) =>
+            a.maTaiKhoan === p.maTruongDuAn ||
+            S.data.thanhVienDuAn.some(
+              (m) => m.maDuAn === id && m.maTaiKhoan === a.maTaiKhoan && m.trangThai === 'ACTIVE',
+            ),
+        );
+      }
+      function nav(page) {
+        S.page = page;
+        $('sidebar').classList.remove('open');
+        render();
+      }
+      function render() {
+        const items = [
+          ['home', '◫', 'Tổng quan'],
+          ['mine', '✓', 'Việc của tôi'],
+          ['projects', '▦', 'Dự án'],
+          ['timeline', '≋', 'Timeline'],
+          ['reports', '▤', 'Báo cáo'],
+          ['notifications', '○', 'Thông báo'],
+          ['people', '♙', 'Nhân sự'],
+        ];
+        if (isAdmin()) items.push(['admin', '⚙', 'Quản trị']);
+        const unread = S.data.thongBao.filter((n) => !n.ngayDoc).length;
+        $('nav').replaceChildren(
+          ...items
+            .map(([key, icon, label]) => btn('', () => nav(key), S.page === key ? 'active' : ''))
+            .map((b, i) => {
+              b.append(
+                el('span', { class: 'nav-icon', text: items[i][1] }),
+                el('span', {
+                  text: items[i][2] + (items[i][0] === 'notifications' && unread ? ' · ' + unread : ''),
+                }),
+              );
+              return b;
+            }),
+        );
+        const content = $('content');
+        content.replaceChildren();
+        (
+          ({
+            home: () => taskPage(false),
+            mine: () => taskPage(true),
+            projects: projectsPage,
+            project: projectPage,
+            timeline: timelinePage,
+            reports: reportsPage,
+            notifications: notificationsPage,
+            people: peoplePage,
+            admin: adminPage,
+          })[S.page] || (() => taskPage(false))
+        )();
+      }
+      function heading(title, sub, actions = []) {
+        return el(
+          'div',
+          { class: 'page-head' },
+          el(
+            'div',
+            {},
+            el('div', { class: 'eyebrow', text: 'DMG · Không gian làm việc' }),
+            el('h1', { text: title }),
+            el('p', { class: 'muted', text: sub }),
+          ),
+          el('div', { class: 'row' }, actions),
+        );
+      }
+      function empty(title, sub) {
+        return el(
+          'div',
+          { class: 'empty' },
+          el('strong', { text: title }),
+          el('span', { text: sub || 'Dữ liệu sẽ hiển thị tại đây khi được cập nhật.' }),
+        );
+      }
+      function badge(status) {
+        return el('span', {
+          class:
+            'tag ' +
+            ({
+              HOAN_THANH: 'green',
+              CHO_XAC_NHAN: 'orange',
+              DANG_CHO: 'orange',
+              DANG_THUC_HIEN: 'teal',
+              HUY: 'red',
+            }[status] || ''),
+          text: STATE[status] || status,
+        });
+      }
+      function progress(value) {
+        const n = Math.max(0, Math.min(100, Number(value) || 0));
+        return el(
+          'div',
+          {},
+          el('span', { class: 'small', text: n + '%' }),
+          el(
+            'div',
+            {
+              class: 'progress',
+              role: 'progressbar',
+              'aria-valuenow': n,
+              'aria-valuemin': 0,
+              'aria-valuemax': 100,
+            },
+            el('span', { style: 'width:' + n + '%' }),
+          ),
+        );
+      }
+      function selectField(label, key, options, value, change, blank = 'Tất cả') {
+        const s = el('select', { name: key, 'aria-label': label });
+        if (blank !== null) s.append(el('option', { value: '', text: blank }));
+        options.forEach((o) => s.append(el('option', { value: o.value, text: o.label })));
+        s.value = value || '';
+        if (change) s.onchange = () => change(s.value);
+        return el('label', { class: 'field' }, el('span', { text: label }), s);
+      }
+      function basicFilters(onChange) {
+        const f = S.filters;
+        return el(
+          'div',
+          { class: 'filters' },
+          selectField(
+            'Dự án',
+            'project',
+            S.data.duAn.map((p) => ({ value: p.maDuAn, label: p.tenDuAn })),
+            f.project,
+            (v) => {
+              f.project = v;
+              onChange();
+            },
+          ),
+          selectField(
+            'Phòng ban',
+            'department',
+            S.data.phongBan.map((d) => ({ value: d.maPhongBan, label: d.tenPhongBan })),
+            f.department,
+            (v) => {
+              f.department = v;
+              onChange();
+            },
+          ),
+          selectField(
+            'Người phụ trách',
+            'person',
+            S.data.taiKhoan.map((a) => ({ value: a.maTaiKhoan, label: a.hoTen })),
+            f.person,
+            (v) => {
+              f.person = v;
+              onChange();
+            },
+          ),
+          selectField(
+            'Trạng thái',
+            'status',
+            Object.entries(STATE).map(([value, label]) => ({ value, label })),
+            f.status,
+            (v) => {
+              f.status = v;
+              onChange();
+            },
+          ),
+        );
+      }
+      function filteredTasks(mine, range, projectId) {
+        const f = S.filters;
+        return S.data.congViec
+          .filter((t) => {
+            if (projectId && t.maDuAn !== projectId) return false;
+            if (
+              (f.project && t.maDuAn !== f.project) ||
+              (f.department && t.maPhongBanChuTri !== f.department) ||
+              (f.person && t.maNguoiPhuTrach !== f.person) ||
+              (f.status && t.trangThai !== f.status)
+            )
+              return false;
+            if (
+              (mine || f.mine) &&
+              t.maNguoiPhuTrach !== S.data.profile.maTaiKhoan &&
+              !S.data.nguoiPhoiHop.some(
+                (c) => c.maCongViec === t.maCongViec && c.maTaiKhoan === S.data.profile.maTaiKhoan,
+              )
+            )
+              return false;
+            if (range) {
+              const overlap = t.ngayBatDau <= f.end && t.hanHoanThanh >= f.start;
+              const today = f.start === S.data.homNay && f.end === S.data.homNay;
+              if (!overlap && !(today && late(t))) return false;
+            }
+            return true;
+          })
+          .sort((a, b) => Number(late(b)) - Number(late(a)) || a.hanHoanThanh.localeCompare(b.hanHoanThanh));
+      }
+      function taskPage(mine) {
+        const content = $('content');
+        content.append(
+          heading(
+            mine ? 'Việc của tôi' : 'Tổng quan',
+            mine
+              ? 'Công việc bạn phụ trách và phối hợp trong các dự án.'
+              : 'Nắm tiến độ, tháo gỡ vướng mắc và phối hợp giữa các phòng ban.',
+            [btn('↻ Tải lại', () => load().catch(fail))],
+          ),
+        );
+        const card = el('section', { class: 'card accent-line' }),
+          todayHead = el(
+            'div',
+            { class: 'card-head' },
+            el(
+              'div',
+              {},
+              el('h2', { text: mine ? 'Công việc được giao' : 'Công việc hôm nay' }),
+              el('p', {
+                class: 'muted small',
+                text: mine
+                  ? 'Gồm cả công việc đang chờ và quá hạn.'
+                  : 'Lọc theo khoảng ngày thực hiện. Chế độ hôm nay bao gồm cả việc quá hạn chưa hoàn thành.',
+              }),
+            ),
+          );
+        if (!mine) {
+          const f = S.filters;
+          const start = el('input', { type: 'date', value: f.start, 'aria-label': 'Từ ngày' }),
+            end = el('input', { type: 'date', value: f.end, 'aria-label': 'Đến ngày' });
+          const apply = () => {
+            if (start.value > end.value) {
+              toast('Ngày bắt đầu phải trước ngày kết thúc.');
+              return;
+            }
+            f.start = start.value;
+            f.end = end.value;
+            render();
+          };
+          start.onchange = apply;
+          end.onchange = apply;
+          todayHead.append(
+            el(
+              'div',
+              { class: 'date-range' },
+              start,
+              el('span', { class: 'muted', text: '→' }),
+              end,
+              btn('Hôm nay', () => {
+                f.start = f.end = S.data.homNay;
+                render();
+              }),
+            ),
+          );
+        }
+        card.append(todayHead, basicFilters(render));
+        const mineToggle = el('input', { type: 'checkbox', checked: S.filters.mine });
+        mineToggle.onchange = () => {
+          S.filters.mine = mineToggle.checked;
+          render();
+        };
+        if (!mine)
+          card.append(
+            el('label', { class: 'row small', style: 'margin-bottom:15px' }, mineToggle, 'Chỉ việc của tôi'),
+          );
+        const tasks = filteredTasks(mine, !mine);
+        card.append(taskTable(tasks));
+        content.append(card);
+        const visible = S.data.congViec.filter((t) => t.trangThai !== 'HUY');
+        const stats = [
+          ['Dự án', S.data.duAn.length, 'Trong phạm vi truy cập', ''],
+          ['Công việc', visible.length, 'Đang được theo dõi', ''],
+          ['Hoàn thành', visible.filter((t) => t.trangThai === 'HOAN_THANH').length, 'Đã được xác nhận', ''],
+          ['Quá hạn', visible.filter(late).length, 'Cần ưu tiên xử lý', 'attention'],
+          [
+            'Chờ xác nhận',
+            visible.filter((t) => t.trangThai === 'CHO_XAC_NHAN').length,
+            'Chờ người duyệt',
+            'warning',
+          ],
+        ];
+        content.append(
+          el(
+            'div',
+            { class: 'stats' },
+            stats.map(([label, count, note, cls]) =>
+              el(
+                'div',
+                { class: 'stat ' + cls },
+                el('span', { class: 'muted small', text: label }),
+                el('strong', { text: count }),
+                el('small', { text: note }),
+              ),
+            ),
+          ),
+          el('p', {
+            class: 'footer-note',
+            text: 'Số liệu chỉ gồm dữ liệu bạn được quyền xem. Báo cáo tiến độ bắt buộc mỗi ngày, bao gồm thứ Bảy và Chủ nhật.',
+          }),
+        );
+      }
+      function taskTable(tasks) {
+        if (!tasks.length)
+          return empty('Không có công việc phù hợp', 'Thử đổi bộ lọc hoặc mở một dự án để tạo công việc.');
+        const table = el('table', { class: 'data-table' });
+        const head = el('tr', {});
+        ['Công việc / Dự án', 'Phụ trách', 'Tiến độ', 'Hạn hoàn thành', 'Trạng thái / Thao tác'].forEach(
+          (h, i) => head.append(el('th', { style: 'width:' + [34, 16, 12, 14, 24][i] + '%', text: h })),
+        );
+        table.append(el('thead', {}, head));
+        const body = el('tbody', {});
+        tasks.forEach((t) => {
+          const project = el(
+            'td',
+            {},
+            btn(t.tenCongViec, () => openTask(t.maCongViec), 'link task-title'),
+            el('div', { class: 'task-project', text: proj(t.maDuAn) + ' · ' + pkg(t.maHangMuc) }),
+            el('div', { class: 'small muted', text: dept(t.maPhongBanChuTri) }),
+          );
+          const actions = el(
+            'div',
+            { class: 'task-actions' },
+            btn('Chi tiết', () => openTask(t.maCongViec)),
+          );
+          if (t.coTheBaoCao && !['HOAN_THANH', 'HUY', 'CHO_XAC_NHAN'].includes(t.trangThai))
+            actions.append(btn('Báo cáo', () => reportForm(t), 'primary'));
+          if (t.coTheDuyet && t.trangThai === 'CHO_XAC_NHAN')
+            actions.append(btn('Duyệt', () => reviewForm(t), 'primary'));
+          body.append(
+            el(
+              'tr',
+              {},
+              project,
+              el('td', { 'data-label': 'Phụ trách', text: name(t.maNguoiPhuTrach) }),
+              el('td', { 'data-label': 'Tiến độ' }, progress(t.tienDo)),
+              el(
+                'td',
+                { 'data-label': 'Hạn hoàn thành' },
+                el('span', { text: date(t.hanHoanThanh) }),
+                late(t) ? el('div', {}, el('span', { class: 'tag red', text: 'Quá hạn' })) : null,
+              ),
+              el('td', {}, badge(t.trangThai), actions),
+            ),
+          );
+        });
+        table.append(body);
+        return el('div', { class: 'table-wrap' }, table);
+      }
+      function projectsPage() {
+        const c = $('content');
+        c.append(
+          heading(
+            'Dự án',
+            'Các phòng ban cùng tham gia, cùng theo dõi một kế hoạch.',
+            canCreateProject() ? [btn('+ Tạo dự án', () => projectForm(), 'primary')] : [],
+          ),
+        );
+        if (!S.data.duAn.length) {
+          c.append(empty('Chưa có dự án', 'Quản trị viên hoặc trưởng phòng có thể tạo dự án mới.'));
+          return;
+        }
+        c.append(
+          el(
+            'div',
+            { class: 'project-grid' },
+            S.data.duAn.map((p) =>
+              el(
+                'article',
+                { class: 'card project-card' },
+                el(
+                  'div',
+                  { class: 'row spread' },
+                  el('span', { class: 'eyebrow', text: p.kyHieuDuAn }),
+                  badge(p.trangThai),
+                ),
+                el(
+                  'h2',
+                  {},
+                  btn(p.tenDuAn, () => openProject(p.maDuAn), 'link'),
+                ),
+                el('p', { class: 'project-desc wrap', text: p.moTa || p.mucTieu || 'Chưa có mô tả.' }),
+                progress(p.thongKe.tienDo),
+                el('div', {
+                  class: 'small muted',
+                  text:
+                    p.thongKe.hoanThanh +
+                    '/' +
+                    p.thongKe.tong +
+                    ' việc đã xác nhận · ' +
+                    p.thongKe.choXacNhan +
+                    ' chờ duyệt',
+                }),
+                el(
+                  'footer',
+                  {},
+                  el(
+                    'div',
+                    {},
+                    el('strong', { class: 'small', text: name(p.maTruongDuAn) }),
+                    el('div', { class: 'muted small', text: 'Hạn ' + date(p.hanHoanThanh) }),
+                  ),
+                  btn('Mở dự án →', () => openProject(p.maDuAn)),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      function openProject(id) {
+        S.project = id;
+        S.filters.project = '';
+        S.page = 'project';
+        render();
+      }
+      function projectPage() {
+        const p = S.data.duAn.find((p) => p.maDuAn === S.project);
+        if (!p) {
+          nav('projects');
+          return;
+        }
+        const c = $('content');
+        c.append(
+          btn('← Tất cả dự án', () => nav('projects'), 'link'),
+          heading(
+            p.tenDuAn,
+            p.kyHieuDuAn + ' · ' + dept(p.maPhongBanChuTri),
+            p.coTheSua
+              ? [
+                  btn('Sửa dự án', () => projectForm(p)),
+                  btn('+ Công việc', () => taskForm(null, p.maDuAn), 'primary'),
+                ]
+              : isHead()
+                ? [btn('+ Công việc', () => taskForm(null, p.maDuAn), 'primary')]
+                : [],
+          ),
+        );
+        const summary = el(
+          'div',
+          { class: 'card' },
+          el(
+            'div',
+            { class: 'row spread' },
+            badge(p.trangThai),
+            el('span', { class: 'small muted', text: date(p.ngayBatDau) + ' → ' + date(p.hanHoanThanh) }),
+          ),
+          el('div', { style: 'margin:15px 0' }, progress(p.thongKe.tienDo)),
+          el('p', { class: 'wrap', text: p.moTa || 'Chưa có mô tả.' }),
+          el(
+            'dl',
+            { class: 'info-grid' },
+            info('Trưởng dự án', name(p.maTruongDuAn)),
+            info('Mục tiêu', p.mucTieu || '—'),
+            info('Kết quả bàn giao', p.ketQuaBanGiao || '—'),
+            info(
+              'Phòng tham gia',
+              S.data.phongBanDuAn
+                .filter((d) => d.maDuAn === p.maDuAn && d.trangThai !== 'INACTIVE')
+                .map((d) => dept(d.maPhongBan) + (d.maDauMoi ? ' · ' + name(d.maDauMoi) : ''))
+                .join('\n'),
+            ),
+          ),
+        );
+        const members = el(
+          'div',
+          { class: 'card' },
+          el(
+            'div',
+            { class: 'card-head' },
+            el('h2', { text: 'Thành viên dự án' }),
+            canMember(p) ? btn('+ Thành viên', () => memberForm(p)) : null,
+          ),
+        );
+        const mem = S.data.thanhVienDuAn.filter((m) => m.maDuAn === p.maDuAn);
+        mem.forEach((m) =>
+          members.append(
+            el(
+              'div',
+              { class: 'list-item' },
+              el(
+                'div',
+                { class: 'row spread' },
+                el('strong', { class: 'small', text: name(m.maTaiKhoan) }),
+                canMember(p) && m.maTaiKhoan !== p.maTruongDuAn
+                  ? btn('Sửa', () => memberForm(p, m), 'link small')
+                  : null,
+              ),
+              el('div', {
+                class: 'small muted',
+                text:
+                  ({
+                    PROJECT_LEAD: 'Trưởng dự án',
+                    DEPARTMENT_LEAD: 'Đầu mối phòng ban',
+                    MEMBER: 'Thành viên',
+                    VIEWER: 'Chỉ xem',
+                  }[m.vaiTroDuAn] || m.vaiTroDuAn) +
+                  ' · ' +
+                  (m.trangThai === 'ACTIVE' ? 'Đang tham gia' : 'Ngừng tham gia'),
+              }),
+              el('p', { class: 'small wrap', text: m.phamViTrachNhiem || '' }),
+            ),
+          ),
+        );
+        if (!mem.length) members.append(empty('Chưa có thành viên'));
+        c.append(el('div', { class: 'split' }, summary, members));
+        const packageCard = el(
+          'section',
+          { class: 'card', style: 'margin-top:18px' },
+          el(
+            'div',
+            { class: 'card-head' },
+            el('h2', { text: 'Hạng mục & mốc bàn giao' }),
+            p.coTheSua ? btn('+ Hạng mục', () => packageForm(null, p.maDuAn)) : null,
+          ),
+        );
+        const packages = S.data.hangMuc.filter((w) => w.maDuAn === p.maDuAn);
+        packages.forEach((w) =>
+          packageCard.append(
+            el(
+              'div',
+              { class: 'list-item' },
+              el(
+                'div',
+                { class: 'row spread' },
+                el('strong', { text: w.tenHangMuc }),
+                p.coTheSua ? btn('Sửa', () => packageForm(w, p.maDuAn), 'link small') : null,
+              ),
+              el('div', {
+                class: 'small muted',
+                text:
+                  name(w.maNguoiPhuTrach) +
+                  ' · ' +
+                  date(w.ngayBatDau) +
+                  ' → ' +
+                  date(w.hanHoanThanh) +
+                  ' · Trọng số ' +
+                  w.trongSo,
+              }),
+              el('p', { class: 'wrap small', text: w.moTa || '' }),
+            ),
+          ),
+        );
+        if (!packages.length) packageCard.append(empty('Chưa chia hạng mục'));
+        c.append(
+          packageCard,
+          el(
+            'div',
+            { class: 'card', style: 'margin-top:18px' },
+            el('h2', { text: 'Công việc trong dự án' }),
+            taskTable(S.data.congViec.filter((t) => t.maDuAn === p.maDuAn)),
+          ),
+        );
+        const reviews = el(
+          'div',
+          { class: 'card', style: 'margin-top:18px' },
+          el(
+            'div',
+            { class: 'card-head' },
+            el('h2', { text: 'Nhận xét dự án' }),
+            p.coTheSua ? btn('+ Nhận xét', () => reviewForm(null, p)) : null,
+          ),
+        );
+        S.data.danhGia
+          .filter((r) => r.maDuAn === p.maDuAn && !r.maCongViec)
+          .forEach((r) =>
+            reviews.append(historyItem(name(r.maNguoiDanhGia), datetime(r.ngayTao), r.nhanXet)),
+          );
+        c.append(reviews);
+      }
+      function info(label, value) {
+        return el('div', {}, el('dt', { text: label }), el('dd', { class: 'wrap', text: value }));
+      }
+      function historyItem(title, stamp, body) {
+        return el(
+          'div',
+          { class: 'list-item' },
+          el(
+            'div',
+            { class: 'row spread' },
+            el('strong', { class: 'small', text: title }),
+            el('span', { class: 'small muted', text: stamp }),
+          ),
+          el('p', { class: 'wrap small', text: body }),
+        );
+      }
+      function modal(title, body, forced = false) {
+        const d = $('dialog');
+        d.replaceChildren(
+          el(
+            'div',
+            { class: 'dialog-head' },
+            el('h2', { text: title }),
+            forced ? null : btn('×', () => d.close()),
+          ),
+          el('div', { class: 'dialog-body' }, body),
+        );
+        d.oncancel = (e) => {
+          if (forced) e.preventDefault();
+        };
+        if (!d.open) d.showModal();
+        return d;
+      }
+      function formDialog(title, fields, onSubmit, options = {}) {
+        const form = el('form', {});
+        const box = el('div', { class: 'form-grid' }, fields);
+        const error = el('div', { class: 'error', hidden: true }),
+          submit = el('button', { type: 'submit', class: 'primary', text: options.submit || 'Lưu thay đổi' });
+        if (options.note) form.append(el('p', { class: 'form-note', text: options.note }));
+        form.append(
+          box,
+          error,
+          el(
+            'div',
+            { class: 'dialog-foot' },
+            options.forced ? null : btn('Hủy', () => $('dialog').close()),
+            submit,
+          ),
+        );
+        form.onsubmit = async (e) => {
+          e.preventDefault();
+          submit.disabled = true;
+          error.hidden = true;
+          try {
+            const data = Object.fromEntries(new FormData(form));
+            const outcome = await onSubmit(data, form);
+            if (outcome === 'LOGOUT') return;
+            $('dialog').close();
+            await load();
+            toast(options.success || 'Đã lưu thay đổi.');
+          } catch (err) {
+            error.textContent = err.message;
+            error.hidden = false;
+          } finally {
+            submit.disabled = false;
+          }
+        };
+        modal(title, form, options.forced);
+        return form;
+      }
+      function input(label, key, value = '', type = 'text', required = false, wide = false) {
+        return el(
+          'label',
+          { class: 'field' + (wide ? ' wide' : '') },
+          el('span', { text: label }),
+          el('input', {
+            name: key,
+            type,
+            value: value ?? '',
+            ...(required ? { required: true } : {}),
+            maxlength: type === 'password' ? 128 : 250,
+            ...(type === 'number' ? { step: '0.01' } : {}),
+          }),
+        );
+      }
+      function area(label, key, value = '', required = false) {
+        return el(
+          'label',
+          { class: 'field wide' },
+          el('span', { text: label }),
+          el('textarea', {
+            name: key,
+            maxlength: 5000,
+            ...(required ? { required: true } : {}),
+            text: value || '',
+          }),
+        );
+      }
+      function choose(label, key, options, value, blank = 'Chọn…') {
+        return selectField(label, key, options, value, null, blank);
+      }
+      function peopleOptions(people = activePeople()) {
+        return people.map((a) => ({ value: a.maTaiKhoan, label: a.hoTen + ' · ' + dept(a.maPhongBan) }));
+      }
+      function deptOptions() {
+        return S.data.phongBan
+          .filter((d) => d.trangThai === 'ACTIVE')
+          .map((d) => ({ value: d.maPhongBan, label: d.tenPhongBan }));
+      }
+      function enumOptions(values) {
+        return Object.entries(values).map(([value, label]) => ({ value, label }));
+      }
+      function checks(label, key, options, selected = []) {
+        return el(
+          'div',
+          { class: 'field wide' },
+          el('span', { text: label }),
+          el(
+            'div',
+            { class: 'checklist' },
+            options.map((o) =>
+              el(
+                'label',
+                {},
+                el('input', {
+                  type: 'checkbox',
+                  name: key,
+                  value: o.value,
+                  checked: selected.includes(o.value),
+                }),
+                o.label,
+              ),
+            ),
+          ),
+        );
+      }
+      function checked(form, key) {
+        return [...form.querySelectorAll('input[type=checkbox]')]
+          .filter((n) => n.name === key && n.checked)
+          .map((n) => n.value);
+      }
+      function passwordForm(forced) {
+        formDialog(
+          'Đổi mật khẩu',
+          [
+            input('Mật khẩu hiện tại', 'matKhauCu', '', 'password', true, true),
+            input('Mật khẩu mới (12–128 ký tự)', 'matKhauMoi', '', 'password', true, true),
+            input('Nhập lại mật khẩu mới', 'nhapLai', '', 'password', true, true),
+          ],
+          async (p, f) => {
+            if (p.matKhauMoi !== p.nhapLai) throw Error('Hai lần nhập mật khẩu mới không khớp.');
+            delete p.nhapLai;
+            await mutate('changePassword', p, f);
+          },
+          {
+            forced,
+            submit: 'Đổi mật khẩu',
+            note: 'Mật khẩu được băm trên máy chủ. Các phiên đăng nhập khác sẽ bị thu hồi.',
+          },
+        );
+      }
+      function projectForm(old = {}) {
+        const departments = old.maDuAn
+          ? S.data.phongBanDuAn.filter((d) => d.maDuAn === old.maDuAn && d.trangThai !== 'INACTIVE')
+          : [];
+        const fields = [
+          input('Mã dự án', 'kyHieuDuAn', old.kyHieuDuAn, 'text', true),
+          input('Tên dự án', 'tenDuAn', old.tenDuAn, 'text', true),
+          choose('Phòng chủ trì', 'maPhongBanChuTri', deptOptions(), old.maPhongBanChuTri),
+          choose('Trưởng dự án', 'maTruongDuAn', peopleOptions(), old.maTruongDuAn),
+          input('Ngày bắt đầu', 'ngayBatDau', old.ngayBatDau || S.data.homNay, 'date', true),
+          input('Hạn hoàn thành', 'hanHoanThanh', old.hanHoanThanh || S.data.homNay, 'date', true),
+          choose('Ưu tiên', 'uuTien', enumOptions(PRIORITY), old.uuTien || 'BINH_THUONG', null),
+          choose(
+            'Trạng thái',
+            'trangThai',
+            enumOptions(
+              Object.fromEntries(
+                Object.entries(STATE).filter(([k]) => !['DANG_CHO', 'CHO_XAC_NHAN'].includes(k)),
+              ),
+            ),
+            old.trangThai || 'CHUA_BAT_DAU',
+            null,
+          ),
+          area('Mô tả', 'moTa', old.moTa),
+          area('Mục tiêu', 'mucTieu', old.mucTieu),
+          area('Kết quả bàn giao', 'ketQuaBanGiao', old.ketQuaBanGiao),
+          checks(
+            'Phòng ban tham gia',
+            'phongBan',
+            deptOptions(),
+            departments.map((d) => d.maPhongBan),
+          ),
+        ];
+        S.data.phongBan
+          .filter((d) => d.trangThai === 'ACTIVE')
+          .forEach((d) =>
+            fields.push(
+              choose(
+                'Đầu mối ' + d.tenPhongBan,
+                'dauMoi_' + d.maPhongBan,
+                peopleOptions(activePeople().filter((a) => a.maPhongBan === d.maPhongBan)),
+                (departments.find((x) => x.maPhongBan === d.maPhongBan) || {}).maDauMoi,
+                'Chưa chỉ định',
+              ),
+            ),
+          );
+        formDialog(old.maDuAn ? 'Sửa dự án' : 'Tạo dự án', fields, async (p, f) => {
+          p.phongBanThamGia = checked(f, 'phongBan').map((id) => ({
+            maPhongBan: id,
+            maDauMoi: p['dauMoi_' + id] || '',
+          }));
+          Object.keys(p)
+            .filter((k) => k.startsWith('dauMoi_') || k === 'phongBan')
+            .forEach((k) => delete p[k]);
+          if (old.maDuAn) {
+            p.maDuAn = old.maDuAn;
+            p.phienBan = old.phienBan || 1;
+          }
+          await mutate('saveProject', p, f);
+        });
+      }
+      function memberForm(project, old = {}) {
+        const options =
+          isAdmin() || project.coTheSua
+            ? peopleOptions()
+            : peopleOptions(activePeople().filter((a) => isHead(a.maPhongBan)));
+        formDialog(
+          'Thành viên dự án',
+          [
+            choose('Thành viên', 'maTaiKhoan', options, old.maTaiKhoan),
+            choose(
+              'Vai trò dự án',
+              'vaiTroDuAn',
+              enumOptions({ MEMBER: 'Thành viên', DEPARTMENT_LEAD: 'Đầu mối phòng ban', VIEWER: 'Chỉ xem' }),
+              old.vaiTroDuAn || 'MEMBER',
+              null,
+            ),
+            choose(
+              'Trạng thái',
+              'trangThai',
+              enumOptions({ ACTIVE: 'Tham gia', INACTIVE: 'Ngừng tham gia' }),
+              old.trangThai || 'ACTIVE',
+              null,
+            ),
+            area('Phạm vi trách nhiệm', 'phamViTrachNhiem', old.phamViTrachNhiem),
+          ],
+          async (p, f) => {
+            const prior = S.data.thanhVienDuAn.find(
+              (m) => m.maDuAn === project.maDuAn && m.maTaiKhoan === p.maTaiKhoan,
+            );
+            p.maDuAn = project.maDuAn;
+            p.phienBan = prior ? prior.phienBan || 1 : undefined;
+            p.phienBanDuAn = project.phienBan || 1;
+            await mutate('saveMember', p, f);
+          },
+          {
+            note: 'Ngừng tham gia giữ nguyên lịch sử. Hãy bàn giao các công việc còn mở trước khi ngừng thành viên.',
+          },
+        );
+      }
+      function packageForm(old = {}, projectId) {
+        old = old || {};
+        formDialog(
+          old.maHangMuc ? 'Sửa hạng mục' : 'Thêm hạng mục',
+          [
+            input('Tên hạng mục / mốc', 'tenHangMuc', old.tenHangMuc, 'text', true, true),
+            choose(
+              'Người phụ trách',
+              'maNguoiPhuTrach',
+              peopleOptions(projectPeople(projectId)),
+              old.maNguoiPhuTrach,
+            ),
+            input('Trọng số hạng mục', 'trongSo', old.trongSo || 1, 'number', true),
+            input('Ngày bắt đầu', 'ngayBatDau', old.ngayBatDau || S.data.homNay, 'date', true),
+            input('Hạn bàn giao', 'hanHoanThanh', old.hanHoanThanh || S.data.homNay, 'date', true),
+            choose(
+              'Trạng thái',
+              'trangThai',
+              enumOptions({
+                CHUA_BAT_DAU: 'Chưa bắt đầu',
+                DANG_THUC_HIEN: 'Đang thực hiện',
+                HOAN_THANH: 'Hoàn thành',
+                HUY: 'Hủy',
+              }),
+              old.trangThai || 'CHUA_BAT_DAU',
+              null,
+            ),
+            area('Mô tả / điều kiện bàn giao', 'moTa', old.moTa),
+          ],
+          async (p, f) => {
+            p.maDuAn = projectId;
+            if (old.maHangMuc) {
+              p.maHangMuc = old.maHangMuc;
+              p.phienBan = old.phienBan || 1;
+            }
+            await mutate('savePackage', p, f);
+          },
+        );
+      }
+      function taskForm(old, projectId) {
+        old = old || {};
+        const members = projectPeople(projectId);
+        const collaborators = S.data.nguoiPhoiHop
+          .filter((c) => c.maCongViec === old.maCongViec)
+          .map((c) => c.maTaiKhoan);
+        const dependencies = S.data.phuThuoc.filter((d) => d.maCongViec === old.maCongViec);
+        const tasks = S.data.congViec.filter(
+          (t) => t.maDuAn === projectId && t.maCongViec !== old.maCongViec,
+        );
+        const statusValues =
+          old.trangThai && ['HOAN_THANH', 'CHO_XAC_NHAN', 'HUY'].includes(old.trangThai)
+            ? { [old.trangThai]: STATE[old.trangThai], HUY: 'Hủy' }
+            : {
+                CHUA_BAT_DAU: 'Chưa bắt đầu',
+                DANG_THUC_HIEN: 'Đang thực hiện',
+                DANG_CHO: 'Đang chờ',
+                TAM_DUNG: 'Tạm dừng',
+                HUY: 'Hủy',
+              };
+        const fields = [
+          input('Tên công việc', 'tenCongViec', old.tenCongViec, 'text', true, true),
+          choose(
+            'Hạng mục',
+            'maHangMuc',
+            S.data.hangMuc
+              .filter((w) => w.maDuAn === projectId)
+              .map((w) => ({ value: w.maHangMuc, label: w.tenHangMuc })),
+            old.maHangMuc,
+            'Không chia hạng mục',
+          ),
+          choose(
+            'Phòng chủ trì',
+            'maPhongBanChuTri',
+            deptOptions(),
+            old.maPhongBanChuTri || S.data.profile.maPhongBan,
+          ),
+          choose('Người chịu trách nhiệm', 'maNguoiPhuTrach', peopleOptions(members), old.maNguoiPhuTrach),
+          choose(
+            'Người duyệt cuối',
+            'maNguoiDuyet',
+            peopleOptions(),
+            old.maNguoiDuyet || (S.data.duAn.find((p) => p.maDuAn === projectId) || {}).maTruongDuAn,
+          ),
+          input('Ngày bắt đầu', 'ngayBatDau', old.ngayBatDau || S.data.homNay, 'date', true),
+          input('Hạn hoàn thành', 'hanHoanThanh', old.hanHoanThanh || S.data.homNay, 'date', true),
+          choose('Ưu tiên', 'uuTien', enumOptions(PRIORITY), old.uuTien || 'BINH_THUONG', null),
+          input('Trọng số công việc', 'trongSo', old.trongSo || 1, 'number', true),
+          choose('Trạng thái', 'trangThai', enumOptions(statusValues), old.trangThai || 'CHUA_BAT_DAU', null),
+          area('Mô tả', 'moTa', old.moTa),
+          area('Lý do chờ / lý do hủy', 'lyDoCho', old.lyDoCho),
+          area('Hỗ trợ cần thiết', 'hoTroCanThiet', old.hoTroCanThiet),
+          area('Hướng xử lý', 'huongXuLy', old.huongXuLy),
+          checks('Người phối hợp', 'nguoiPhoiHop', peopleOptions(members), collaborators),
+          checks(
+            'Công việc tiên quyết',
+            'phuThuoc',
+            tasks.map((t) => ({ value: t.maCongViec, label: t.tenCongViec })),
+            dependencies.map((d) => d.maCongViecTienQuyet),
+          ),
+          area(
+            'Điều kiện bàn giao từ công việc tiên quyết',
+            'dieuKienBanGiao',
+            dependencies
+              .map((d) => d.dieuKienBanGiao)
+              .filter(Boolean)
+              .join('\n'),
+          ),
+        ];
+        formDialog(
+          old.maCongViec ? 'Sửa công việc' : 'Tạo công việc',
+          fields,
+          async (p, f) => {
+            if (p.trangThai === 'HUY' && !confirm('Hủy công việc này? Lịch sử vẫn được giữ.'))
+              throw Error('Đã hủy thao tác.');
+            p.xacNhanHuy = p.trangThai === 'HUY';
+            p.maDuAn = projectId;
+            p.nguoiPhoiHop = checked(f, 'nguoiPhoiHop');
+            p.phuThuoc = checked(f, 'phuThuoc').map((id) => ({
+              maCongViecTienQuyet: id,
+              dieuKienBanGiao: p.dieuKienBanGiao,
+            }));
+            delete p.dieuKienBanGiao;
+            if (old.maCongViec) {
+              p.maCongViec = old.maCongViec;
+              p.phienBan = old.phienBan || 1;
+            }
+            await mutate('saveTask', p, f);
+          },
+          {
+            note: 'Người duyệt phải là trưởng dự án hoặc trưởng phòng chủ trì. Trọng số thực tế = trọng số việc × trọng số hạng mục.',
+          },
+        );
+      }
+      function reportForm(t) {
+        formDialog(
+          'Báo cáo tiến độ',
+          [
+            input('Ngày báo cáo', 'ngayBaoCao', S.data.homNay, 'date', true),
+            input('Tiến độ (%)', 'tienDo', t.tienDo, 'number', true),
+            choose(
+              'Trạng thái thực hiện',
+              'trangThai',
+              enumOptions({
+                CHUA_BAT_DAU: 'Chưa bắt đầu',
+                DANG_THUC_HIEN: 'Đang thực hiện',
+                DANG_CHO: 'Đang chờ',
+                TAM_DUNG: 'Tạm dừng',
+              }),
+              ['CHO_XAC_NHAN', 'HOAN_THANH', 'HUY'].includes(t.trangThai) ? 'DANG_THUC_HIEN' : t.trangThai,
+              null,
+            ),
+            area('Kết quả đã thực hiện', 'ketQua', '', true),
+            area('Vướng mắc / hỗ trợ cần thiết', 'vuongMac', t.vuongMac),
+            area('Kế hoạch tiếp theo', 'keHoachTiepTheo', ''),
+            checks('Xác nhận', 'guiHoanThanh', [
+              {
+                value: 'yes',
+                label: 'Gửi hoàn thành đến ' + name(t.maNguoiDuyet) + ' (tiến độ phải đạt 100%)',
+              },
+            ]),
+          ],
+          async (p, f) => {
+            p.maCongViec = t.maCongViec;
+            p.phienBan = t.phienBan || 1;
+            p.guiHoanThanh = checked(f, 'guiHoanThanh').includes('yes');
+            await mutate('report', p, f);
+          },
+          {
+            submit: 'Gửi báo cáo',
+            note: 'Mỗi lần gửi là một bản ghi riêng. Ngày báo cáo có thể khác thời điểm gửi thực tế.',
+          },
+        );
+      }
+      function reviewForm(t, project, report) {
+        const choices =
+          t && t.coTheDuyet && t.trangThai === 'CHO_XAC_NHAN'
+            ? { DUYET: 'Xác nhận hoàn thành', BO_SUNG: 'Yêu cầu bổ sung', NHAN_XET: 'Chỉ nhận xét' }
+            : { NHAN_XET: 'Chỉ nhận xét', ...(report ? { BO_SUNG: 'Yêu cầu bổ sung báo cáo' } : {}) };
+        formDialog(
+          t ? 'Đánh giá công việc' : 'Nhận xét dự án',
+          [
+            choose('Quyết định', 'quyetDinh', enumOptions(choices), Object.keys(choices)[0], null),
+            choose(
+              'Chất lượng',
+              'mucDanhGia',
+              enumOptions({ TOT: 'Tốt', DAT: 'Đạt', CAN_CHU_Y: 'Cần chú ý', KHONG_DAT: 'Không đạt' }),
+              'DAT',
+              null,
+            ),
+            area('Nhận xét / nội dung cần bổ sung', 'nhanXet', '', true),
+          ],
+          async (p, f) => {
+            if (t) {
+              p.maCongViec = t.maCongViec;
+              p.phienBan = t.phienBan || 1;
+              if (report) p.maBaoCao = report.maBaoCao;
+            } else p.maDuAn = project.maDuAn;
+            await mutate('review', p, f);
+          },
+        );
+      }
+      function openTask(id) {
+        const t = S.data.congViec.find((t) => t.maCongViec === id);
+        if (!t) return;
+        const body = el(
+          'div',
+          { class: 'stack' },
+          el(
+            'div',
+            { class: 'row spread' },
+            badge(t.trangThai),
+            late(t) ? el('span', { class: 'tag red', text: 'Quá hạn' }) : null,
+          ),
+          el('p', { class: 'wrap', text: t.moTa || 'Chưa có mô tả.' }),
+          el(
+            'dl',
+            { class: 'info-grid' },
+            info('Dự án', proj(t.maDuAn)),
+            info('Hạng mục', pkg(t.maHangMuc)),
+            info('Phụ trách', name(t.maNguoiPhuTrach)),
+            info('Người duyệt cuối', name(t.maNguoiDuyet)),
+            info('Phòng ban', dept(t.maPhongBanChuTri)),
+            info('Thời gian', date(t.ngayBatDau) + ' → ' + date(t.hanHoanThanh)),
+            info(
+              'Phối hợp',
+              S.data.nguoiPhoiHop
+                .filter((c) => c.maCongViec === id)
+                .map((c) => name(c.maTaiKhoan))
+                .join(', ') || '—',
+            ),
+            info('Vướng mắc', t.vuongMac || t.lyDoCho || '—'),
+          ),
+          progress(t.tienDo),
+        );
+        const actions = el('div', { class: 'row' });
+        if (t.coTheSua) actions.append(btn('Sửa công việc', () => taskForm(t, t.maDuAn)));
+        if (t.coTheBaoCao && !['HOAN_THANH', 'HUY', 'CHO_XAC_NHAN'].includes(t.trangThai))
+          actions.append(btn('Báo cáo tiến độ', () => reportForm(t), 'primary'));
+        if (t.coTheNhanXet || t.coTheDuyet) actions.append(btn('Đánh giá / Duyệt', () => reviewForm(t)));
+        body.append(actions);
+        const deps = S.data.phuThuoc.filter((d) => d.maCongViec === id);
+        if (deps.length)
+          body.append(
+            el(
+              'section',
+              {},
+              el('h3', { text: 'Công việc tiên quyết' }),
+              deps.map((d) => {
+                const prior = S.data.congViec.find((t) => t.maCongViec === d.maCongViecTienQuyet);
+                return historyItem(
+                  prior ? prior.tenCongViec : d.maCongViecTienQuyet,
+                  prior ? STATE[prior.trangThai] : '',
+                  d.dieuKienBanGiao || '',
+                );
+              }),
+            ),
+          );
+        const files = el('section', {}, el('h3', { text: 'Tài liệu đính kèm' }));
+        S.data.tep
+          .filter((f) => f.maCongViec === id)
+          .forEach((f) =>
+            files.append(
+              el(
+                'div',
+                { class: 'list-item' },
+                btn(
+                  f.tenTep,
+                  () =>
+                    rpc('downloadAttachment', { maTepDinhKem: f.maTepDinhKem }).then(download).catch(fail),
+                  'link',
+                ),
+                el('div', { class: 'small muted', text: name(f.nguoiTaiLen) + ' · ' + datetime(f.ngayTao) }),
+              ),
+            ),
+          );
+        if (t.coTheBaoCao || t.coTheSua) {
+          const upload = el('input', {
+            type: 'file',
+            'aria-label': 'Tải tệp đính kèm',
+            style: 'margin-top:12px;max-width:100%',
+          });
+          upload.onchange = async () => {
+            const file = upload.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+              toast('Tệp tối đa 5 MB.');
+              return;
+            }
+            upload.disabled = true;
+            try {
+              const base64 = await fileBase64(file);
+              await mutate('uploadAttachment', { maCongViec: id, tenTep: file.name, base64 }, upload);
+              await load();
+              openTask(id);
+              toast('Đã tải tệp.');
+            } catch (e) {
+              fail(e);
+            } finally {
+              upload.disabled = false;
+            }
+          };
+          files.append(upload);
+        }
+        body.append(files);
+        const history = el('section', {}, el('h3', { text: 'Lịch sử báo cáo' }));
+        S.data.baoCao
+          .filter((r) => r.maCongViec === id)
+          .sort((a, b) => b.ngayGui.localeCompare(a.ngayGui))
+          .forEach((r) =>
+            history.append(
+              historyItem(
+                (r.nguon === 'LEGACY' ? 'Dữ liệu Windows · tác giả chưa xác thực' : name(r.maNguoiBaoCao)) +
+                  ' · ' +
+                  r.tienDo +
+                  '%',
+                date(r.ngayBaoCao) + ' / gửi ' + datetime(r.ngayGui),
+                r.ketQua +
+                  (r.vuongMac ? '\nVướng mắc: ' + r.vuongMac : '') +
+                  (r.keHoachTiepTheo ? '\nKế hoạch: ' + r.keHoachTiepTheo : ''),
+              ),
+            ),
+          );
+        if (t.coTheNhanXet || t.coTheDuyet)
+          S.data.baoCao
+            .filter((r) => r.maCongViec === id)
+            .forEach((r) =>
+              history.append(
+                btn('Nhận xét báo cáo ' + date(r.ngayBaoCao), () => reviewForm(t, null, r), 'link small'),
+              ),
+            );
+        if (!history.children[1]) history.append(empty('Chưa có báo cáo'));
+        body.append(history);
+        const reviews = el('section', {}, el('h3', { text: 'Đánh giá' }));
+        S.data.danhGia
+          .filter((r) => r.maCongViec === id)
+          .forEach((r) =>
+            reviews.append(
+              historyItem(name(r.maNguoiDanhGia) + ' · ' + r.mucDanhGia, datetime(r.ngayTao), r.nhanXet),
+            ),
+          );
+        body.append(reviews);
+        const audit = el('details', {}, el('summary', { text: 'Lịch sử thay đổi công việc' }));
+        S.data.nhatKy
+          .filter((r) => r.loaiDoiTuong === 'CongViec' && r.maDoiTuong === id)
+          .slice()
+          .reverse()
+          .forEach((r) =>
+            audit.append(
+              historyItem(
+                name(r.maNguoiThucHien) + ' · ' + r.hanhDong,
+                datetime(r.ngayTao),
+                auditDescription(r),
+              ),
+            ),
+          );
+        body.append(audit);
+        modal(t.tenCongViec, body);
+      }
+      function auditDescription(row) {
+        try {
+          const before = JSON.parse(row.duLieuTruoc) || {},
+            after = JSON.parse(row.duLieuSau) || {};
+          return (
+            ['maNguoiPhuTrach', 'maNguoiDuyet', 'hanHoanThanh', 'tienDo', 'trangThai']
+              .filter((k) => String(before[k]) !== String(after[k]))
+              .map(
+                (k) =>
+                  ({
+                    maNguoiPhuTrach: 'Phụ trách',
+                    maNguoiDuyet: 'Người duyệt',
+                    hanHoanThanh: 'Hạn',
+                    tienDo: 'Tiến độ',
+                    trangThai: 'Trạng thái',
+                  })[k] +
+                  ': ' +
+                  (before[k] ?? '—') +
+                  ' → ' +
+                  (after[k] ?? '—'),
+              )
+              .join('\n') || 'Cập nhật thông tin.'
+          );
+        } catch (e) {
+          return 'Cập nhật thông tin.';
+        }
+      }
+      function timelinePage() {
+        const c = $('content');
+        c.append(
+          heading(
+            'Timeline',
+            'Lịch thực hiện và phụ thuộc theo dự án, hạng mục, phòng ban hoặc người phụ trách.',
+          ),
+        );
+        const card = el('div', { class: 'card' });
+        card.append(basicFilters(render));
+        const group = choose(
+          'Nhóm theo',
+          'group',
+          enumOptions({
+            project: 'Dự án',
+            package: 'Hạng mục',
+            department: 'Phòng ban',
+            person: 'Phụ trách',
+          }),
+          S.timelineGroup || 'project',
+          null,
+        );
+        group.querySelector('select').onchange = (e) => {
+          S.timelineGroup = e.target.value;
+          render();
+        };
+        card.append(group);
+        const tasks = filteredTasks(false, false).filter((t) => t.trangThai !== 'HUY');
+        if (!tasks.length) {
+          card.append(empty('Chưa có công việc để hiển thị'));
+          c.append(card);
+          return;
+        }
+        const start = tasks.reduce((a, t) => (t.ngayBatDau < a ? t.ngayBatDau : a), tasks[0].ngayBatDau),
+          end = tasks.reduce((a, t) => (t.hanHoanThanh > a ? t.hanHoanThanh : a), tasks[0].hanHoanThanh),
+          span = Math.max(86400000, Date.parse(end) - Date.parse(start) + 86400000);
+        card.append(
+          el(
+            'div',
+            { class: 'timeline-header' },
+            el('span', { text: date(start) }),
+            el('span', { text: date(end) }),
+          ),
+        );
+        const groups = new Map();
+        tasks.forEach((t) => {
+          const key = {
+            project: proj(t.maDuAn),
+            package: proj(t.maDuAn) + ' / ' + pkg(t.maHangMuc),
+            department: dept(t.maPhongBanChuTri),
+            person: name(t.maNguoiPhuTrach),
+          }[S.timelineGroup || 'project'];
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(t);
+        });
+        for (const [label, ts] of groups) {
+          card.append(el('div', { class: 'gantt-group', text: label }));
+          ts.forEach((t) => {
+            const left = ((Date.parse(t.ngayBatDau) - Date.parse(start)) / span) * 100,
+              width = Math.max(
+                0.5,
+                ((Date.parse(t.hanHoanThanh) - Date.parse(t.ngayBatDau) + 86400000) / span) * 100,
+              );
+            const blocked = S.data.phuThuoc.some(
+              (d) =>
+                d.maCongViec === t.maCongViec &&
+                S.data.congViec.some((x) => x.maCongViec === d.maCongViecTienQuyet && late(x)),
+            );
+            card.append(
+              el(
+                'div',
+                { class: 'gantt-row' },
+                el(
+                  'div',
+                  { class: 'gantt-name' },
+                  btn(t.tenCongViec, () => openTask(t.maCongViec), 'link'),
+                  el('div', {
+                    class: 'muted small',
+                    text: date(t.ngayBatDau) + ' → ' + date(t.hanHoanThanh) + ' · ' + t.tienDo + '%',
+                  }),
+                  blocked ? el('span', { class: 'tag red', text: 'Phụ thuộc đang chậm' }) : null,
+                ),
+                el(
+                  'div',
+                  { class: 'gantt-track', title: STATE[t.trangThai] },
+                  el(
+                    'div',
+                    {
+                      class: 'gantt-bar' + (late(t) ? ' late' : ''),
+                      style: 'left:' + left + '%;width:' + width + '%',
+                    },
+                    el('span', { style: 'width:' + Math.max(0, Math.min(100, Number(t.tienDo))) + '%' }),
+                  ),
+                ),
+              ),
+            );
+          });
+        }
+        c.append(card);
+      }
+      function reportsPage() {
+        const c = $('content');
+        c.append(
+          heading(
+            'Báo cáo tuần / tháng',
+            'Tiến độ tại cuối kỳ được dựng từ lịch sử thay đổi; không thay bằng tiến độ hiện tại.',
+          ),
+        );
+        const p = S.reportFilters,
+          filters = el('div', { class: 'filters' });
+        const kind = choose(
+          'Kỳ báo cáo',
+          'loaiKy',
+          enumOptions({ TUAN: 'Tuần (Thứ Hai–Chủ nhật)', THANG: 'Tháng dương lịch' }),
+          p.loaiKy,
+          null,
+        );
+        kind.querySelector('select').onchange = (e) => (p.loaiKy = e.target.value);
+        const day = input('Ngày trong kỳ', 'ngay', p.ngay, 'date', true);
+        day.querySelector('input').onchange = (e) => (p.ngay = e.target.value);
+        filters.append(
+          kind,
+          day,
+          selectField(
+            'Dự án',
+            'maDuAn',
+            S.data.duAn.map((x) => ({ value: x.maDuAn, label: x.tenDuAn })),
+            p.maDuAn,
+            (v) => (p.maDuAn = v),
+          ),
+          selectField('Phòng ban', 'maPhongBan', deptOptions(), p.maPhongBan, (v) => (p.maPhongBan = v)),
+          selectField(
+            'Phụ trách',
+            'maNguoiPhuTrach',
+            peopleOptions(S.data.taiKhoan),
+            p.maNguoiPhuTrach,
+            (v) => (p.maNguoiPhuTrach = v),
+          ),
+        );
+        const controls = el(
+          'div',
+          { class: 'row' },
+          btn(
+            'Xem báo cáo',
+            async () => {
+              try {
+                S.report = await rpc('periodReport', p);
+                S.reportApplied = JSON.stringify(p);
+                render();
+              } catch (e) {
+                fail(e);
+              }
+            },
+            'primary',
+          ),
+          btn('Xuất Excel', () => exportPeriod('XLSX')),
+          btn('Xuất PDF', () => exportPeriod('PDF')),
+        );
+        c.append(
+          el(
+            'div',
+            { class: 'card' },
+            filters,
+            controls,
+            el('p', {
+              class: 'footer-note',
+              text: 'Báo cáo hằng ngày gồm cả cuối tuần. Mục “chưa báo cáo” đối chiếu người phụ trách và ngày báo cáo.',
+            }),
+          ),
+        );
+        if (!S.report) {
+          c.append(el('div', { style: 'margin-top:18px' }, empty('Chọn kỳ rồi bấm Xem báo cáo')));
+          return;
+        }
+        const r = S.report;
+        c.append(
+          el(
+            'div',
+            { class: 'card', style: 'margin-top:18px' },
+            el('h2', { text: date(r.tuNgay) + ' — ' + date(r.denNgay) }),
+            el('p', { class: 'muted small', text: 'Chốt đến ' + datetime(r.thoiDiemChot) }),
+            el(
+              'div',
+              { class: 'report-summary', style: 'margin-top:18px' },
+              [
+                ['Đến hạn', r.denHan.length],
+                ['Hoàn thành', r.hoanThanh.length],
+                ['Quá hạn', r.quaHan.length],
+                ['Chưa báo cáo', r.chuaBaoCao.length],
+              ].map(([label, n]) =>
+                el('div', {}, el('span', { class: 'small muted', text: label }), el('strong', { text: n })),
+              ),
+            ),
+            r.khongCoLichSu
+              ? el('p', {
+                  class: 'error',
+                  text:
+                    r.khongCoLichSu +
+                    ' công việc chưa có lịch sử tại kỳ này; không tự dùng tiến độ hiện tại thay thế.',
+                })
+              : null,
+          ),
+        );
+        [
+          ['Việc đến hạn trong kỳ', r.denHan],
+          ['Được xác nhận hoàn thành', r.hoanThanh],
+          ['Việc quá hạn', r.quaHan],
+          ['Đang chờ / vướng mắc', r.dangCho],
+        ].forEach(([label, tasks]) =>
+          c.append(
+            el(
+              'section',
+              { class: 'card', style: 'margin-top:18px' },
+              el('h2', { text: label }),
+              taskTable(tasks),
+            ),
+          ),
+        );
+        const history = el(
+          'section',
+          { class: 'card', style: 'margin-top:18px' },
+          el('h2', { text: 'Báo cáo và kế hoạch ghi nhận trong kỳ' }),
+        );
+        r.baoCao.forEach((x) =>
+          history.append(
+            historyItem(
+              (x.nguon === 'LEGACY' ? 'Windows · tác giả chưa xác thực' : name(x.maNguoiBaoCao)) +
+                ' · ' +
+                x.tienDo +
+                '%',
+              date(x.ngayBaoCao),
+              x.ketQua + '\nVướng mắc: ' + (x.vuongMac || '—') + '\nKế hoạch: ' + (x.keHoachTiepTheo || '—'),
+            ),
+          ),
+        );
+        r.danhGia.forEach((x) =>
+          history.append(historyItem('Đánh giá · ' + name(x.maNguoiDanhGia), datetime(x.ngayTao), x.nhanXet)),
+        );
+        if (!r.baoCao.length && !r.danhGia.length) history.append(empty('Chưa có cập nhật trong kỳ'));
+        c.append(history);
+        const missing = el(
+          'section',
+          { class: 'card', style: 'margin-top:18px' },
+          el('h2', { text: 'Các ngày chưa báo cáo' }),
+        );
+        r.chuaBaoCao.forEach((x) =>
+          missing.append(historyItem(x.tenCongViec, date(x.ngay), name(x.maNguoiPhuTrach))),
+        );
+        if (!r.chuaBaoCao.length) missing.append(empty('Không có ngày thiếu báo cáo'));
+        c.append(missing);
+      }
+      async function exportPeriod(format) {
+        try {
+          download(await rpc('exportReport', { ...S.reportFilters, dinhDang: format }));
+        } catch (e) {
+          fail(e);
+        }
+      }
+      function download(file) {
+        const raw = atob(file.base64),
+          bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0)),
+          url = URL.createObjectURL(new Blob([bytes], { type: file.mimeType })),
+          a = el('a', { href: url, download: file.tenTep });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function fileBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1]);
+          reader.onerror = () => reject(Error('Không đọc được tệp.'));
+          reader.readAsDataURL(file);
+        });
+      }
+      function notificationsPage() {
+        const c = $('content');
+        c.append(heading('Thông báo', 'Phân công, nhắc tiến độ, yêu cầu xác nhận và phản hồi.'));
+        const box = el('section', { class: 'card' });
+        S.data.thongBao
+          .slice()
+          .reverse()
+          .forEach((n) =>
+            box.append(
+              el(
+                'div',
+                { class: 'list-item' },
+                el(
+                  'div',
+                  { class: 'row spread' },
+                  el('strong', { class: 'wrap', text: n.noiDung }),
+                  !n.ngayDoc ? el('span', { class: 'tag teal', text: 'Chưa đọc' }) : null,
+                ),
+                el('p', { class: 'small muted', text: datetime(n.ngayTao) }),
+                el(
+                  'div',
+                  { class: 'row', style: 'margin-top:10px' },
+                  n.maCongViec ? btn('Mở công việc', () => openTask(n.maCongViec)) : null,
+                  !n.ngayDoc
+                    ? btn('Đánh dấu đã đọc', async () => {
+                        try {
+                          await rpc('markRead', { maThongBao: n.maThongBao });
+                          await load();
+                        } catch (e) {
+                          fail(e);
+                        }
+                      })
+                    : null,
+                ),
+              ),
+            ),
+          );
+        if (!S.data.thongBao.length) box.append(empty('Bạn chưa có thông báo'));
+        c.append(box);
+      }
+      function peoplePage(embedded = false) {
+        const c = $('content');
+        if (!embedded)
+          c.append(
+            heading(
+              'Nhân sự',
+              'Thành viên và vai trò trong phạm vi bạn được xem.',
+              isAdmin() ? [btn('+ Tài khoản', () => accountForm(), 'primary')] : [],
+            ),
+          );
+        const card = el('div', { class: 'card' });
+        S.data.phongBan.forEach((d) => {
+          const people = S.data.taiKhoan.filter((a) => a.maPhongBan === d.maPhongBan);
+          if (!people.length) return;
+          card.append(el('h2', { style: 'margin:12px 0', text: d.tenPhongBan }));
+          people.forEach((a) => {
+            const m = S.data.thanhVienPhongBan.find(
+              (m) =>
+                m.maTaiKhoan === a.maTaiKhoan && m.maPhongBan === a.maPhongBan && m.trangThai === 'ACTIVE',
+            );
+            card.append(
+              el(
+                'div',
+                { class: 'list-item' },
+                el(
+                  'div',
+                  { class: 'row spread' },
+                  el('strong', { text: a.hoTen }),
+                  isAdmin() ? btn('Sửa', () => accountForm(a), 'link') : null,
+                ),
+                el('div', {
+                  class: 'small muted',
+                  text:
+                    (ROLE[a.vaiTro] || a.vaiTro) +
+                    (m && m.vaiTroPhongBan !== 'MEMBER'
+                      ? ' · ' +
+                        ({ HEAD: 'Trưởng phòng', DEPUTY: 'Phó phòng' }[m.vaiTroPhongBan] || m.vaiTroPhongBan)
+                      : '') +
+                    ' · ' +
+                    (a.trangThai === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động'),
+                }),
+                el('p', { class: 'small', text: a.email || 'Chưa có email' }),
+              ),
+            );
+          });
+        });
+        c.append(card);
+      }
+      function accountForm(old = {}) {
+        const membership = S.data.thanhVienPhongBan.find(
+          (m) =>
+            m.maTaiKhoan === old.maTaiKhoan && m.maPhongBan === old.maPhongBan && m.trangThai === 'ACTIVE',
+        );
+        formDialog(
+          old.maTaiKhoan ? 'Sửa tài khoản' : 'Tạo tài khoản',
+          [
+            input('Họ tên', 'hoTen', old.hoTen, 'text', true),
+            input('Tên đăng nhập', 'tenDangNhap', old.tenDangNhap, 'text', true),
+            input('Email nhận nhắc việc', 'email', old.email, 'email'),
+            choose('Phòng ban', 'maPhongBan', deptOptions(), old.maPhongBan),
+            choose('Vai trò hệ thống', 'vaiTro', enumOptions(ROLE), old.vaiTro || 'EMPLOYEE', null),
+            choose(
+              'Vai trò phòng ban',
+              'vaiTroPhongBan',
+              enumOptions({ MEMBER: 'Thành viên', HEAD: 'Trưởng phòng', DEPUTY: 'Phó phòng' }),
+              membership ? membership.vaiTroPhongBan : 'MEMBER',
+              null,
+            ),
+            choose(
+              'Trạng thái',
+              'trangThai',
+              enumOptions({ ACTIVE: 'Hoạt động', INACTIVE: 'Ngừng hoạt động' }),
+              old.trangThai || 'ACTIVE',
+              null,
+            ),
+            input(
+              old.maTaiKhoan
+                ? 'Mật khẩu tạm mới (để trống để giữ nguyên)'
+                : 'Mật khẩu tạm (ít nhất 12 ký tự)',
+              'matKhauTam',
+              '',
+              'password',
+              !old.maTaiKhoan,
+              true,
+            ),
+          ],
+          async (p, f) => {
+            if (old.maTaiKhoan) {
+              p.maTaiKhoan = old.maTaiKhoan;
+              p.phienBan = old.phienBan || 1;
+            }
+            await mutate('saveAccount', p, f);
+          },
+          {
+            note: 'MANAGER và VIEWER cần được cấp phạm vi xem trong mục Phân quyền. Người nhận phải đổi mật khẩu tạm khi đăng nhập.',
+          },
+        );
+      }
+      function departmentForm(old = {}) {
+        formDialog(
+          old.maPhongBan ? 'Sửa phòng ban' : 'Thêm phòng ban',
+          [
+            input('Tên phòng ban', 'tenPhongBan', old.tenPhongBan, 'text', true, true),
+            choose(
+              'Trạng thái',
+              'trangThai',
+              enumOptions({ ACTIVE: 'Hoạt động', INACTIVE: 'Ngừng hoạt động' }),
+              old.trangThai || 'ACTIVE',
+              null,
+            ),
+          ],
+          async (p, f) => {
+            if (old.maPhongBan) {
+              p.maPhongBan = old.maPhongBan;
+              p.phienBan = old.phienBan || 1;
+            }
+            await mutate('saveDepartment', p, f);
+          },
+        );
+      }
+      function adminPage() {
+        if (!isAdmin()) {
+          nav('home');
+          return;
+        }
+        const c = $('content');
+        c.append(heading('Quản trị', 'Tài khoản, phòng ban, quyền truy cập và vận hành dữ liệu.'));
+        const tabs = [
+          ['people', 'Tài khoản'],
+          ['departments', 'Phòng ban'],
+          ['grants', 'Phân quyền'],
+          ['settings', 'Cấu hình'],
+          ['data', 'Dữ liệu'],
+          ['audit', 'Nhật ký'],
+        ];
+        c.append(
+          el(
+            'div',
+            { class: 'tabs' },
+            tabs.map(([key, label]) =>
+              btn(
+                label,
+                () => {
+                  S.adminTab = key;
+                  render();
+                },
+                S.adminTab === key ? 'active' : '',
+              ),
+            ),
+          ),
+        );
+        if (S.adminTab === 'people') {
+          c.append(btn('+ Tài khoản', () => accountForm(), 'primary'));
+          peoplePage(true);
+          return;
+        }
+        if (S.adminTab === 'departments') {
+          c.append(
+            btn('+ Phòng ban', () => departmentForm(), 'primary'),
+            el(
+              'div',
+              { class: 'card', style: 'margin-top:15px' },
+              S.data.phongBan.map((d) =>
+                el(
+                  'div',
+                  { class: 'list-item row spread' },
+                  el(
+                    'div',
+                    {},
+                    el('strong', { text: d.tenPhongBan }),
+                    el('div', {
+                      class: 'muted small',
+                      text: d.trangThai === 'ACTIVE' ? 'Hoạt động' : 'Ngừng hoạt động',
+                    }),
+                  ),
+                  btn('Sửa', () => departmentForm(d)),
+                ),
+              ),
+            ),
+          );
+          return;
+        }
+        if (S.adminTab === 'grants') {
+          c.append(
+            btn('+ Cấp phạm vi xem', () => grantForm(), 'primary'),
+            el(
+              'div',
+              { class: 'card', style: 'margin-top:15px' },
+              S.data.quyenXem.length
+                ? S.data.quyenXem.map((q) =>
+                    el(
+                      'div',
+                      { class: 'list-item row spread' },
+                      el(
+                        'div',
+                        {},
+                        el('strong', { text: name(q.maTaiKhoan) }),
+                        el('div', {
+                          class: 'small muted',
+                          text:
+                            (q.loaiPhamVi === 'DU_AN' ? proj(q.maPhamVi) : dept(q.maPhamVi)) +
+                            ' · ' +
+                            q.trangThai,
+                        }),
+                      ),
+                      btn('Sửa', () => grantForm(q)),
+                    ),
+                  )
+                : empty('Chưa có quyền xem bổ sung'),
+            ),
+          );
+          return;
+        }
+        if (S.adminTab === 'settings') {
+          const config = Object.fromEntries(S.data.cauHinh.map((c) => [c.khoa, String(c.giaTri)]));
+          const form = el(
+            'form',
+            { class: 'card' },
+            input('Hai mốc nhắc email', 'gioNhac', config.gioNhac || '09:00,14:00', 'text', true),
+            choose(
+              'Nhắc email',
+              'batNhacEmail',
+              enumOptions({ true: 'Bật', false: 'Tắt' }),
+              config.batNhacEmail || 'true',
+              null,
+            ),
+            el('p', {
+              class: 'form-note',
+              text: 'Trigger kiểm tra mỗi 15 phút; Google có thể chạy trễ. Báo cáo bắt buộc mỗi ngày, kể cả cuối tuần. Cần quản trị viên cài lịch một lần.',
+            }),
+            el('button', { type: 'submit', class: 'primary', text: 'Lưu cấu hình' }),
+          );
+          form.onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+              await mutate(
+                'saveSettings',
+                { giaTri: Object.fromEntries(new FormData(form)), giaTriTruoc: config },
+                form,
+              );
+              await load();
+              toast('Đã lưu cấu hình.');
+            } catch (e) {
+              fail(e);
+            }
+          };
+          c.append(form);
+          return;
+        }
+        if (S.adminTab === 'data') {
+          dataAdmin(c);
+          return;
+        }
+        if (S.adminTab === 'audit') {
+          const box = el('div', { class: 'card' });
+          S.data.nhatKy
+            .slice()
+            .reverse()
+            .forEach((r) =>
+              box.append(
+                historyItem(
+                  name(r.maNguoiThucHien) + ' · ' + r.hanhDong + ' · ' + r.loaiDoiTuong,
+                  datetime(r.ngayTao),
+                  r.maDoiTuong,
+                ),
+              ),
+            );
+          if (!S.data.nhatKy.length) box.append(empty('Chưa có nhật ký'));
+          c.append(box);
+        }
+      }
+      function grantForm(old = {}) {
+        const projects = S.data.duAn.map((p) => ({
+            value: 'DU_AN:' + p.maDuAn,
+            label: 'Dự án · ' + p.tenDuAn,
+          })),
+          departments = S.data.phongBan.map((d) => ({
+            value: 'PHONG_BAN:' + d.maPhongBan,
+            label: 'Phòng · ' + d.tenPhongBan,
+          }));
+        formDialog(
+          'Phạm vi xem bổ sung',
+          [
+            choose('Tài khoản', 'maTaiKhoan', peopleOptions(), old.maTaiKhoan),
+            choose(
+              'Phạm vi',
+              'phamVi',
+              [...projects, ...departments],
+              old.maPhamVi ? old.loaiPhamVi + ':' + old.maPhamVi : '',
+            ),
+            choose(
+              'Trạng thái',
+              'trangThai',
+              enumOptions({ ACTIVE: 'Cấp quyền', INACTIVE: 'Thu hồi' }),
+              old.trangThai || 'ACTIVE',
+              null,
+            ),
+          ],
+          async (p, f) => {
+            const parts = p.phamVi.split(':');
+            p.loaiPhamVi = parts[0];
+            p.maPhamVi = parts[1];
+            delete p.phamVi;
+            if (old.maQuyenXem) {
+              p.maQuyenXem = old.maQuyenXem;
+              p.phienBan = old.phienBan || 1;
+            }
+            await mutate('saveGrant', p, f);
+          },
+        );
+      }
+      function dataAdmin(c) {
+        const backupState = {};
+        const backup = el(
+          'section',
+          { class: 'card' },
+          el('h2', { text: 'Sao lưu & khôi phục' }),
+          el('p', {
+            class: 'muted small',
+            text: 'Bản sao nằm trong thư mục riêng trên Drive. Khôi phục tạo file làm việc mới, giữ file gốc và yêu cầu đăng nhập lại.',
+          }),
+          el(
+            'div',
+            { class: 'row', style: 'margin-top:14px' },
+            btn(
+              'Tạo bản sao ngay',
+              async (e) => {
+                try {
+                  await mutate('backup', {}, backupState);
+                  await load();
+                  toast('Đã tạo bản sao.');
+                } catch (e) {
+                  fail(e);
+                }
+              },
+              'primary',
+            ),
+            btn('Danh sách bản sao', async () => {
+              try {
+                const rows = await rpc('listBackups');
+                const body = el(
+                  'div',
+                  {},
+                  rows.length
+                    ? rows
+                        .slice()
+                        .reverse()
+                        .map((b) =>
+                          el(
+                            'div',
+                            { class: 'list-item row spread' },
+                            el(
+                              'div',
+                              {},
+                              el('strong', { text: b.tenBanSao }),
+                              el('div', { class: 'small muted', text: datetime(b.ngayTao) }),
+                            ),
+                            btn('Khôi phục', () => restoreForm(b), 'danger'),
+                          ),
+                        )
+                    : empty('Chưa có bản sao'),
+                );
+                modal('Các bản sao dữ liệu', body);
+              } catch (e) {
+                fail(e);
+              }
+            }),
+          ),
+        );
+        const importCard = el(
+          'section',
+          { class: 'card', style: 'margin-top:18px' },
+          el('h2', { text: 'Nhập dữ liệu Windows' }),
+          el('p', {
+            class: 'muted small',
+            text: 'Chọn bản sao JSON của ứng dụng Windows hoặc JSON theo mẫu trong tài liệu dự án. Luôn xem trước và đối chiếu người phụ trách. Lịch sử cũ được đánh dấu LEGACY.',
+          }),
+        );
+        const file = el('input', {
+            type: 'file',
+            accept: '.json,application/json',
+            style: 'margin-top:14px;max-width:100%',
+            'aria-label': 'Tệp JSON dữ liệu Windows',
+          }),
+          preview = el('div', {});
+        file.onchange = async () => {
+          try {
+            if (!file.files[0]) return;
+            if (file.files[0].size > 200000) throw Error('Chia tệp thành các lô dưới 200 KB.');
+            const data = JSON.parse(await file.files[0].text());
+            const r = await rpc('legacyPreview', data);
+            preview.replaceChildren(
+              el('p', {
+                class: 'success',
+                style: 'margin-top:12px',
+                text:
+                  r.soDuAn +
+                  ' dự án · ' +
+                  r.soCongViec +
+                  ' công việc · ' +
+                  r.soBaoCao +
+                  ' báo cáo · ' +
+                  r.soDanhGia +
+                  ' đánh giá',
+              }),
+              r.chuaKhop.length
+                ? el(
+                    'div',
+                    { class: 'error', style: 'margin-top:10px' },
+                    el('strong', { text: r.chuaKhop.length + ' người phụ trách chưa khớp' }),
+                    r.chuaKhop.map((x) =>
+                      el('div', { class: 'small', text: x.maCu + ' · ' + x.tenCu + ' · ' + x.lyDo }),
+                    ),
+                  )
+                : null,
+              btn(
+                'Xác nhận nhập dữ liệu',
+                async () => {
+                  try {
+                    const result = await mutate('legacyImport', { ...data, xacNhan: true }, preview);
+                    await load();
+                    toast('Đã thêm ' + result.daThem + ' bản ghi.');
+                  } catch (e) {
+                    fail(e);
+                  }
+                },
+                'primary',
+              ),
+            );
+          } catch (e) {
+            fail(e);
+          }
+        };
+        importCard.append(file, preview);
+        if (S.data.tepDuLieu)
+          backup.append(
+            el(
+              'p',
+              { class: 'footer-note' },
+              el('a', {
+                href: S.data.tepDuLieu,
+                target: '_blank',
+                rel: 'noopener',
+                text: 'Mở file dữ liệu đang hoạt động',
+              }),
+            ),
+          );
+        const reconcile = el(
+          'section',
+          { class: 'card', style: 'margin-bottom:18px' },
+          el('h2', { text: 'Đối chiếu người phụ trách Windows' }),
+        );
+        const unresolved = S.data.canDoiChieu || [];
+        unresolved.forEach((m) => {
+          const t = S.data.congViec.find((t) => t.maCongViec === m.maMoi);
+          reconcile.append(
+            el(
+              'div',
+              { class: 'list-item row spread' },
+              el(
+                'div',
+                {},
+                el('strong', { class: 'wrap', text: t ? t.tenCongViec : m.maCu }),
+                el('div', { class: 'small muted', text: 'Tên trong Windows: ' + (m.tenCu || '(trống)') }),
+              ),
+              t ? btn('Gán phụ trách', () => taskForm(t, t.maDuAn)) : null,
+            ),
+          );
+        });
+        if (!unresolved.length) reconcile.append(empty('Không còn tên cần đối chiếu'));
+        c.append(
+          reconcile,
+          backup,
+          importCard,
+          el('p', {
+            class: 'footer-note',
+            text: 'Khởi tạo lịch email/sao lưu do chủ dự án thực hiện một lần trong Apps Script. Không chia sẻ công khai file dữ liệu.',
+          }),
+        );
+      }
+      function restoreForm(backup) {
+        formDialog(
+          'Khôi phục bản sao',
+          [input('Nhập KHOI PHUC để xác nhận', 'xacNhan', '', 'text', true, true)],
+          async (p, f) => {
+            const result = await mutate('restoreBackup', { ...p, maBanSao: backup.maBanSao }, f);
+            if (result.dangNhapLai) {
+              resetLogin();
+              toast('Đã khôi phục. Hãy đăng nhập lại bằng tài khoản quản trị hiện tại.');
+              return 'LOGOUT';
+            }
+          },
+          {
+            submit: 'Khôi phục',
+            note: 'Dữ liệu làm việc sẽ chuyển sang bản sao được chọn. File trước khôi phục vẫn được giữ.',
+          },
+        );
+      }
+      if (S.token)
+        load().catch((e) => {
+          resetLogin();
+          toast(e.message);
+        });
+    </script>
+  </body>
+</html>

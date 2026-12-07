@@ -1,0 +1,19 @@
+{
+  "name": "dmg-quan-ly-cong-viec",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:ui": "node scripts/ui-smoke.cjs",
+    "test:legacy": "node scripts/verify-legacy.cjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.65.2",
+    "prettier": "3.10.2"
+  }
+}

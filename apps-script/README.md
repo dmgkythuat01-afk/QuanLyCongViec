@@ -2,16 +2,21 @@
 
 Script `KhoiTao.gs` danh rieng cho file Google Sheets da duoc nguoi dung chi dinh.
 
-1. Mo file Sheets, chon **Tien ich mo rong → Apps Script**.
-2. Dan noi dung `KhoiTao.gs` vao trinh soan thao va luu.
-3. Chon ham `khoiTaoBangDuLieuDMG`, bam **Chay**, chap nhan quyen Google neu duoc hoi.
-4. Kiem tra nhat ky thuc thi va cac tab trong file Sheets.
+1. Mo du an Apps Script bang tai khoan chu du an `dmg.pcnviengiat@gmail.com`.
+2. Chon ham **thietLapQuanTriDMG**, bam **Chay**, cap cac quyen Google duoc yeu cau.
+3. Lay mat khau tam cua `admin` trong nhat ky thuc thi; khong chia se nhat ky nay.
+4. Dang nhap Web App va doi mat khau tam. Them tai khoan, thanh vien va doi chieu nguoi phu trach cu.
 
-Script tao 21 tab voi ten/cot tieng Viet khong dau va cau hinh bao cao bat buoc ca cuoi tuan.
+Script nang cap len 24 tab voi ten/cot tieng Viet khong dau, bao cao bat buoc ca cuoi tuan.
 Chay lai khong tao trung tab hay khoa cau hinh. Khong xoa tab cu, khong ghi de du lieu.
 Neu tab da co tieu de khac cau truc, script dung truoc khi thay doi.
 
-Day chi la script khoi tao bang; chua phai Web App, chua tao tai khoan, chua cai trigger email.
-Khong luu mat khau van ban trong Sheets.
+Thu muc nay da co ma Web App, tao tai khoan va cai trigger email/sao luu.
+Mat khau PBKDF2 co salt, khong luu van ban. Chay lai thiet lap khong dat lai mat khau admin.
+Neu co ban sao Windows da chuan bi, ham nhap theo ma cu; neu gan het thoi gian,
+chay `nhapDuLieuWindowsDMG` de tiep tuc, khong tao trung.
 
-Trang thai: chua chay va chua kiem thu tren Google Apps Script do cong cu truy cap dang loi.
+`Crypto.gs` duoc sinh boi `npm run build`. `DuLieuCu.secret.gs` la ban sao nghiep vu
+rieng tu, duoc day vao du an Apps Script cua chu du an va bi loai khoi Git.
+Trang dang nhap co the mo cong khai; moi thao tac du lieu can phien va quyen may chu.
+Khong chia se cong khai Sheets hoac thu muc tep. Google Services can kiem chung sau cap quyen.

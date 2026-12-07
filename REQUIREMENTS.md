@@ -55,8 +55,8 @@ TaiKhoan, PhongBan, ThanhVienPhongBan, DuAn, PhongBanDuAn, ThanhVienDuAn,
 HangMuc, CongViec, NguoiPhoiHop, PhuThuocCongViec, BaoCaoTienDo, DanhGia,
 TepDinhKem, ThongBao, NhatKyThaoTac, CauHinh.
 
-Can bo sung bang yeu cau giao dich/phuc hoi, phien dang nhap, su kien trang thai,
-snapshot ky bao cao va anh xa du lieu cu khi thiet ke chi tiet.
+Da bo sung bang yeu cau giao dich/phuc hoi, credentials da bam, phien dang nhap,
+su kien trang thai, snapshot ky bao cao, anh xa du lieu cu, pham vi xem va sao luu.
 
 ## Nhap du lieu Windows
 
@@ -70,7 +70,11 @@ snapshot ky bao cao va anh xa du lieu cu khi thiet ke chi tiet.
 
 Da nhan Google Sheets va Apps Script do nguoi dung tao/cap quyen.
 Da truy cap ma Apps Script bang clasp va co ban sao truoc chinh sua.
-Da co script khoi tao 21 tab va 4 kiem thu Node cho tinh lap lai/bao toan du lieu.
-Chua xac minh ham khoi tao da chay tren Google; clasp run tra ve NOT_FOUND.
-Chua co Web App va cac chuc nang nghiep vu.
+Nguoi dung xac nhan da chay khoi tao ban dau. Ma moi nang cap len 24 tab.
+Da co ma Web App va 43 kiem thu logic dat, kiem thu Edge desktop/mobile dat.
+Da doi soat ban sao Windows chi doc: 6 du an, 19 viec, 36 lich su tien do, 5 danh gia.
+Mo phong nhap lai khong trung, khong gan tac gia xac thuc cho LEGACY.
+Can chu du an chay thietLapQuanTriDMG sau khi day ma de tao admin, cap scope moi,
+cai trigger va nhap ban sao Windows rieng tu. clasp run van tra ve NOT_FOUND.
+Xuat tep/trigger/Drive restore can kiem chung thuc te sau buoc cap quyen Google.
 Sandbox va trinh duyet van loi khoi tao; lenh ngoai sandbox hoat dong.
